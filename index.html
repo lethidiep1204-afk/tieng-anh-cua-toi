@@ -113,6 +113,34 @@ nav.tab button.on{color:var(--pri2);font-weight:700}
 .steps{display:flex;gap:6px;margin:6px 0 2px}
 .steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}
 .steps i.on{background:var(--pri)} .steps i.ok{background:var(--ok)}
+/* Hình nền theo từng mục */
+body.hasbg{background:transparent}
+body.hasbg::before{content:"";position:fixed;inset:0;background:var(--bgimg) center bottom/cover no-repeat;z-index:-1}
+body.hasbg .card,body.hasbg .tile,body.hasbg .list-item,body.hasbg .opt,body.hasbg .mbtn{background:rgba(255,255,255,.84);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.hero,body.hasbg .hero{background:url(bg-hero.jpg) left top/cover no-repeat;color:#3b2f22;border:1px solid #efe6c8;box-shadow:0 4px 16px rgba(120,100,40,.15)}
+.hero h2{color:#2f3b20;text-shadow:0 1px 2px #fff}
+.hero.center h2,.hero.center p{background:rgba(255,253,240,.82);border-radius:12px;padding:6px 10px;display:block}
+.hero .row > div{background:rgba(255,253,240,.72);border-radius:14px;padding:6px 12px}
+.hero .pill{background:#7bb661;color:#fff}
+.hero .stat{background:rgba(255,255,255,.78);color:#3b2f22}
+.hero .avatar{background:#fff;border-color:#fff}
+.hero .btn.big{background:#2f8f5b;color:#fff}
+.hero .btn.sec{background:rgba(255,255,255,.85)!important;color:#2f6f4b!important}
+body.hasbg .btn.sec{background:rgba(230,244,251,.92)}
+body.hasbg header.top{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);margin:0 -16px;padding-left:16px;padding-right:16px}
+body.hasbg .opt.right{background:#e5f7ee} body.hasbg .opt.wrong{background:#fde9e7}
+body.hasbg .face{background:#fff} body.hasbg .face.bk{background:#fffbea}
+#app::after{content:"";display:block;height:42vh}
+body.hasbg #app > p.muted,body.hasbg #app > h3{background:rgba(255,255,255,.8);padding:8px 12px;border-radius:12px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
+.day{aspect-ratio:1;border-radius:12px;background:#fff;border:2px solid var(--line);font-weight:700;font-size:15px;color:var(--muted);display:grid;place-items:center}
+.day.sun{background:#fff6e0}
+.day.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.day.now{border-color:var(--pri);color:var(--pri2);box-shadow:0 0 0 3px #1d9bd133}
+.wk{font-weight:700}
+.wk small{font-weight:400;color:var(--muted)}
+.timer{font-size:40px;font-weight:800;text-align:center;color:var(--pri2)}
+.transcript{background:#f4f9ff;border-radius:12px;padding:12px;min-height:60px;white-space:pre-wrap}
 a{color:var(--pri2)}
 ol.guide li{margin:6px 0}
 </style>
@@ -121,7 +149,7 @@ ol.guide li{margin:6px 0}
 <div id="app"></div>
 <nav class="tab" id="tabbar">
   <button data-go="home"><span>🏠</span>Trang chủ</button>
-  <button data-go="topics"><span>📚</span>Bài học</button>
+  <button data-go="roadmap"><span>🗺️</span>Lộ trình</button>
   <button data-go="games"><span>🎮</span>Trò chơi</button>
   <button data-go="ai"><span>🤖</span>Trợ lý AI</button>
   <button data-go="progress"><span>📈</span>Tiến bộ</button>
@@ -234,6 +262,10 @@ const learnedCount = () => Object.keys(S.cards).length;
 const masteredCount = () => Object.values(S.cards).filter(c => c.box >= 3).length;
 
 /* ---------- Điều hướng ---------- */
+/* Hình nền cho từng mục (tệp ảnh nằm cùng thư mục) */
+const BG_OF = { topics: "bg-vocab.jpg", flash: "bg-vocab.jpg", review: "bg-vocab.jpg", readingList: "bg-vocab.jpg", reading: "bg-vocab.jpg",
+  lesson: "bg-vocab.jpg", rday: "bg-vocab.jpg", grammarList: "bg-grammar.jpg", grammar: "bg-grammar.jpg",
+  speakList: "bg-speak.jpg", speak: "bg-speak.jpg", talk: "bg-speak.jpg", games: "bg-games.jpg", game: "bg-games.jpg", ai: "bg-ai.jpg" };
 let stopFns = [];
 function go(view, arg) {
   stopFns.forEach(f => f()); stopFns = [];
@@ -241,8 +273,11 @@ function go(view, arg) {
   window.scrollTo(0, 0);
   if (!S.placed && view !== "placement" && view !== "welcome") view = "welcome";
   (VIEWS[view] || VIEWS.home)(arg);
+  const bg = BG_OF[view] || "bg-home.jpg";
+  document.body.classList.add("hasbg");
+  document.body.style.setProperty("--bgimg", `url(${bg})`);
   document.querySelectorAll("nav.tab button").forEach(b => b.classList.toggle("on", b.dataset.go === view));
-  $("#tabbar").style.display = (["welcome", "placement", "lesson"].includes(view)) ? "none" : "flex";
+  $("#tabbar").style.display = (["welcome", "placement", "lesson", "rday", "talk"].includes(view)) ? "none" : "flex";
 }
 document.querySelectorAll("nav.tab button").forEach(b => b.onclick = () => go(b.dataset.go));
 const hdr = (title, back = "home") => `<header class="top"><button class="back" onclick="go('${back}')">←</button><h1>${title}</h1></header>`;
@@ -330,7 +365,7 @@ VIEWS.home = () => {
       <div class="stat"><b>${learnedCount()}</b><span>từ đã học</span></div>
       <div class="stat"><b>⭐ ${S.xp}</b><span>điểm</span></div>
     </div>
-    <button class="btn big" onclick="go('lesson')">▶ Bài học hôm nay (10–15 phút)</button>
+    <button class="btn big" onclick="go('rday', currentDay())">▶ Ngày ${currentDay()}/90 · ${esc(dayInfo(currentDay()).title)}</button>
   </div>
   <div class="card">
     <b>Tiến độ cấp ${lv}</b> <span class="muted">${pct}%</span>
@@ -338,14 +373,16 @@ VIEWS.home = () => {
     ${due ? `<button class="btn sec" onclick="go('review')">🔁 Ôn ${due} từ đến hạn</button>` : `<div class="muted">Hôm nay chưa có từ nào cần ôn 👍</div>`}
   </div>
   <div class="grid">
-    <button class="tile" onclick="go('topics')"><div class="ic">🃏</div><b>Từ vựng</b><small>Thẻ lật theo chủ đề</small></button>
+    <button class="tile" onclick="go('roadmap')"><div class="ic">🗺️</div><b>Lộ trình 90 ngày</b><small>Đã học ${roadDone()}/90 ngày</small></button>
+    <button class="tile" onclick="go('topics')"><div class="ic">🃏</div><b>Từ vựng</b><small>600 từ, 40 chủ đề</small></button>
     <button class="tile" onclick="go('grammarList')"><div class="ic">📐</div><b>Ngữ pháp</b><small>Giải thích bằng tiếng Việt</small></button>
     <button class="tile" onclick="go('readingList')"><div class="ic">📖</div><b>Đọc hiểu</b><small>Đoạn văn ngắn</small></button>
     <button class="tile" onclick="go('speakList')"><div class="ic">🎤</div><b>Nghe & nói</b><small>Đọc theo, chấm phát âm</small></button>
     <button class="tile" onclick="go('games')"><div class="ic">🎮</div><b>Trò chơi</b><small>Ôn tập vui</small></button>
     <button class="tile" onclick="go('ai')"><div class="ic">🤖</div><b>Trợ lý AI</b><small>Trò chuyện tiếng Anh</small></button>
   </div>
-  <button class="btn sec" style="margin-top:16px" onclick="go('settings')">⚙️ Cài đặt</button>`;
+  <button class="btn sec" style="margin-top:16px" onclick="go('settings')">⚙️ Cài đặt</button>
+`;
   $("#av").onclick = () => $("#pickAvatar").click();
 };
 
@@ -493,7 +530,8 @@ function speakBlock(el, sentences, onDone) {
       <div class="center muted">${esc(s.vi)}</div>
       <div class="center" style="margin-top:8px"><button class="say" id="l1">🔊 Nghe</button><button class="say" id="l2">🐢 Nghe chậm</button></div>
       <button class="mic" id="mic">🎤</button><div class="center muted" id="tip">Bấm micro rồi đọc to câu trên</div>
-      <div id="res"></div>`;
+      <div id="res"></div><button class="btn sec" id="skp" style="margin-top:14px">Bỏ qua câu này →</button>`;
+    $("#skp", el).onclick = () => { i++; show(); };
     $("#l1", el).onclick = () => speak(s.en);
     $("#l2", el).onclick = () => speak(s.en, 0.6);
     speak(s.en);
@@ -643,6 +681,177 @@ VIEWS.lesson = () => {
   next();
 };
 
+/* =========================================================
+   LỘ TRÌNH 90 NGÀY
+   ========================================================= */
+const DOW = ["Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy", "Chủ nhật"];
+function road() { S.road = S.road || { done: {}, talks: {} }; return S.road; }
+const roadDone = () => Object.keys(road().done).length;
+function currentDay() { for (let d = 1; d <= 90; d++) if (!road().done[d]) return d; return 90; }
+const gById = id => GRAMMAR.find(g => g.id === id);
+const tById = id => TOPICS.find(t => t.id === id);
+function weekWords(w) { return w.topics.flatMap(id => { const t = tById(id); return t.words.map(x => ({ ...x, key: wkey(t, x), topic: t })); }); }
+
+/* Thông tin một ngày: tuần, thứ, loại bài (học / ôn / thi cuối), từ mới, ngữ pháp */
+function dayInfo(d) {
+  const week = Math.ceil(d / 7), dow = (d - 1) % 7, w = ROADMAP[week - 1];
+  const info = { d, week, dow, w, dowName: DOW[dow] };
+  if (d === 90) return Object.assign(info, { type: "final", title: "Thi thử cuối khóa" });
+  if (dow === 6) return Object.assign(info, { type: "review", title: `Ôn tuần ${week} + nói 2 phút` });
+  const L = week === 13 ? 5 : 6, all = weekWords(w), n = all.length;
+  info.words = all.slice(Math.round(dow * n / L), Math.round((dow + 1) * n / L));
+  info.type = "learn";
+  const G = w.grammar;
+  if (G.length) {
+    const learnIdx = Math.floor(dow / 2);
+    if (learnIdx < G.length) { info.grammar = G[learnIdx]; info.gNew = dow % 2 === 0; }
+    else { info.grammar = G[dow % G.length]; info.gNew = false; }
+  } else {
+    // Tuần 13: ôn lẫn lộn các bài ngữ pháp, mỗi ngày khoảng 6 bài
+    const ids = GRAMMAR.map(g => g.id); const k = Math.ceil(ids.length / 5);
+    info.mix = ids.slice(dow * k, dow * k + k);
+  }
+  if (dow === 5 && w.reading) info.reading = w.reading;
+  const topicNames = [...new Set(info.words.map(x => x.topic.title))].join(", ");
+  info.title = topicNames;
+  return info;
+}
+
+VIEWS.roadmap = () => {
+  const cur = currentDay(), done = roadDone();
+  const months = ["", "Tháng 1 · Nền tảng (A0 → A1)", "Tháng 2 · Giao tiếp (A1 → A2)", "Tháng 3 · Vững vàng (A2 → B1 cơ bản)"];
+  let lastMonth = 0, html = "";
+  ROADMAP.forEach(w => {
+    if (w.month !== lastMonth) { html += `<h3>${months[w.month]}</h3>`; lastMonth = w.month; }
+    const days = [...Array(7)].map((_, i) => (w.week - 1) * 7 + i + 1).filter(d => d <= 90);
+    html += `<div class="card"><div class="wk">Tuần ${w.week}: ${esc(w.goal)}<br><small>${w.grammar.map(id => gById(id).title.split(":")[0]).join(" · ") || "Ôn tổng hợp ngữ pháp"}</small></div>
+      <div class="days">${days.map(d => `<button class="day ${road().done[d] ? "ok" : d === cur ? "now" : (d % 7 === 0 ? "sun" : "")}" onclick="go('rday',${d})">${road().done[d] ? "✓" : d}</button>`).join("")}</div></div>`;
+  });
+  app.innerHTML = hdr("🗺️ Lộ trình 90 ngày") + `
+    <div class="card"><b>Mục tiêu:</b> nói được các tình huống thường ngày, nắm vững 28 điểm ngữ pháp cơ bản, thuộc 600 từ.
+      <div class="progress"><i style="width:${Math.round(100 * done / 90)}%"></i></div>
+      <span class="muted">Đã học ${done}/90 ngày · Mỗi ngày 20–25 phút · Chủ nhật ôn tập</span>
+      <button class="btn" onclick="go('rday',${cur})">▶ Học ngày ${cur}: ${esc(dayInfo(cur).title)}</button>
+      <button class="btn sec" onclick="go('lesson')">Học thêm bài tự chọn theo cấp ${S.level}</button></div>` + html;
+};
+
+/* Chạy chuỗi bước của một ngày */
+function runSteps(head, steps, onFinish) {
+  let k = 0;
+  app.innerHTML = head + `<div class="steps">${steps.map(() => "<i></i>").join("")}</div><div class="muted" id="stn"></div><div id="ls"></div>`;
+  const next = () => {
+    document.querySelectorAll(".steps i").forEach((b, n) => b.className = n < k ? "ok" : n === k ? "on" : "");
+    if (k >= steps.length) { $("#stn").textContent = ""; return onFinish($("#ls")); }
+    $("#stn").textContent = `Bước ${k + 1}/${steps.length}: ${steps[k].name}`;
+    $("#ls").innerHTML = `<div class="card" id="stepbox"></div>`;
+    window.scrollTo(0, 0);
+    steps[k].run($("#stepbox"), () => { k++; next(); });
+  };
+  next();
+}
+function vocabQuiz(words, n) {
+  const pool = allWords();
+  return shuffle(words).slice(0, n).map(w => { const o = shuffle([w, ...shuffle(pool.filter(x => x.en !== w.en && x.level === w.topic.level)).slice(0, 2)]); return { q: `${w.e} “${w.vi}” là từ nào?`, o: o.map(x => x.en), a: o.indexOf(w) }; });
+}
+const grammarQs = (ids, per) => ids.flatMap(id => shuffle(gById(id).qs).slice(0, per));
+
+VIEWS.rday = d => {
+  d = +d || currentDay();
+  const I = dayInfo(d), w = I.w;
+  const head = `<header class="top"><button class="back" onclick="go('roadmap')">✕</button><h1>Ngày ${d}/90 · ${I.dowName}<br><small class="muted" style="font-weight:400">Tuần ${I.week}: ${esc(w.goal)}</small></h1></header>`;
+  const steps = [];
+  if (I.type === "learn") {
+    steps.push({ name: `${I.words.length} từ mới`, run: (el, nx) => flashDeck(el, I.words.slice(), nx) });
+    const due = shuffle(dueWords().filter(x => !I.words.some(n => n.key === x.key))).slice(0, 10);
+    if (due.length) steps.push({ name: "Ôn từ sắp quên", run: (el, nx) => flashDeck(el, due, nx) });
+    steps.push({ name: "Đọc theo", run: (el, nx) => speakBlock(el, shuffle(I.words).slice(0, 4).map(x => ({ en: x.ex, vi: x.exVi })), nx) });
+    if (I.grammar) {
+      const g = gById(I.grammar);
+      steps.push(I.gNew ? { name: "Ngữ pháp mới", run: (el, nx) => grammarBlock(el, g, nx) }
+        : { name: "Luyện ngữ pháp", run: (el, nx) => { el.innerHTML = `<h3 style="margin-top:0">Luyện lại: ${g.title}</h3><details><summary>Xem lại giải thích</summary><div class="explain">${g.explain}</div></details><div id="gq"></div>`; quiz($("#gq", el), shuffle(g.qs), () => nx()); } });
+    }
+    if (I.mix) steps.push({ name: "Ôn ngữ pháp tổng hợp", run: (el, nx) => quiz(el, shuffle(grammarQs(I.mix, 2)), () => nx()) });
+    if (I.reading) steps.push({ name: "Bài đọc của tuần", run: (el, nx) => { const r = READINGS.find(x => x.id === I.reading);
+      el.innerHTML = `<h3 style="margin-top:0">${r.title}</h3><p style="font-size:19px">${esc(r.text)}</p><div class="row2"><button class="btn sec" id="rd">🔊 Nghe</button><button class="btn sec" id="rdS">🐢 Chậm</button></div><button class="btn" id="rq">Trả lời câu hỏi →</button>`;
+      $("#rd", el).onclick = () => speak(r.text); $("#rdS", el).onclick = () => speak(r.text, 0.65);
+      $("#rq", el).onclick = () => { if (!S.doneReading.includes(r.id)) S.doneReading.push(r.id); quiz(el, r.qs, () => nx()); }; } });
+    steps.push({ name: "Ôn nhanh", run: (el, nx) => quiz(el, vocabQuiz(I.words, 5), () => nx()) });
+  } else if (I.type === "review") {
+    const ww = weekWords(w);
+    const due = shuffle(dueWords().filter(x => ww.some(n => n.key === x.key))).slice(0, 15);
+    if (due.length) steps.push({ name: "Ôn từ của tuần", run: (el, nx) => flashDeck(el, due, nx) });
+    steps.push({ name: "Kiểm tra 10 câu", run: (el, nx) => quiz(el, shuffle([...vocabQuiz(ww, 6), ...grammarQs(w.grammar, 2).slice(0, 4)]), (r, n) => { addXP(r * 2); el.innerHTML = `<div class="center"><div class="celebrate">${r >= 8 ? "🌟" : r >= 6 ? "👍" : "📚"}</div><h2>Đúng ${r}/${n}</h2><p>${r >= 8 ? "Tuần này cô học rất chắc!" : "Những từ sai sẽ được nhắc ôn lại."}</p><button class="btn" id="nx">Tiếp: bài nói 2 phút →</button></div>`; $("#nx", el).onclick = nx; }) });
+    steps.push({ name: "Nói 2 phút", run: (el, nx) => talkBlock(el, w, nx) });
+  } else {
+    steps.push({ name: "Bài kiểm tra cuối khóa (20 câu)", run: (el, nx) => quiz(el, shuffle(grammarQs(shuffle(GRAMMAR.map(g => g.id)).slice(0, 20), 1)), (r, n) => { addXP(r * 3); el.innerHTML = `<div class="center"><div class="celebrate">🏅</div><h2>Ngữ pháp: ${r}/${n} câu đúng</h2><p>${r >= 16 ? "Cô đã nắm vững ngữ pháp cơ bản!" : r >= 12 ? "Khá tốt! Cô ôn thêm các bài còn sai nhé." : "Cô nên ôn lại các bài ngữ pháp trong mục Ngữ pháp."}</p><button class="btn" id="nx">Tiếp: bài nói →</button></div>`; $("#nx", el).onclick = nx; }) });
+    steps.push({ name: "Nói 2 phút", run: (el, nx) => talkBlock(el, w, nx) });
+  }
+  runSteps(head, steps, el => {
+    road().done[d] = today(); addXP(15);
+    const nextD = currentDay();
+    el.innerHTML = `<div class="card center"><div class="celebrate">${d === 90 ? "🎓" : "🎊"}</div>
+      <h2>${d === 90 ? "Chúc mừng cô đã hoàn thành lộ trình 90 ngày!" : `Xong ngày ${d}!`}</h2>
+      <p>Chuỗi học 🔥 ${S.streak} ngày · Đã học ${roadDone()}/90 ngày</p>
+      <button class="btn" onclick="go('ai', ${JSON.stringify(w.speak).replace(/"/g, "&quot;")})">🤖 Nói chuyện 5 phút với Sunny: ${esc(w.goal)}</button>
+      ${d < 90 ? `<button class="btn sec" onclick="go('rday',${nextD})">Học tiếp ngày ${nextD}</button>` : ""}
+      <button class="btn sec" onclick="go('home')">Về trang chủ</button></div>`;
+  });
+};
+
+/* Bài nói 2 phút: ghi âm liên tục, đếm từ, nhờ trợ lý AI nhận xét */
+function talkBlock(el, w, onDone) {
+  const T = w.talk; let rec = null, on = false, text = "", left = 120, tick = null;
+  stopFns.push(() => { on = false; rec && rec.abort(); clearInterval(tick); });
+  el.innerHTML = `<h3 style="margin-top:0">🎙️ Nói 2 phút: ${esc(T.vi)}</h3>
+    <div class="explain"><b>${esc(T.en)}</b><br>Gợi ý: ${T.hints.map(h => `<br>• ${esc(h)}`).join("")}</div>
+    <div class="timer" id="tm">2:00</div>
+    <button class="mic" id="mic">🎤</button><div class="center muted" id="tip">Bấm micro rồi nói liên tục. Bấm lần nữa để dừng.</div>
+    <div class="transcript" id="tr">…</div><div id="res"></div>
+    <button class="btn sec" id="skip">Bỏ qua bài nói</button>`;
+  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const finish = () => {
+    on = false; clearInterval(tick); rec && rec.stop();
+    $("#mic", el).classList.remove("on");
+    const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+    road().talks[w.week] = { words, date: today() }; save();
+    $("#tip", el).textContent = "";
+    $("#res", el).innerHTML = `<div class="feedback ${words >= 60 ? "good" : "no"}">Cô đã nói được <b>${words}</b> từ. ${words >= 120 ? "Tuyệt vời! 🌟" : words >= 60 ? "Tốt lắm! 👍" : "Lần sau cô cố nói dài hơn nhé 💪"}</div>
+      ${S.geminiKey && words ? `<button class="btn" id="fbk">🤖 Nhờ Sunny nhận xét bài nói</button>` : ""}<div id="fbx"></div>
+      <button class="btn ok" id="done">Hoàn thành →</button>`;
+    addXP(Math.min(20, Math.round(words / 6)));
+    if ($("#fbk", el)) $("#fbk", el).onclick = async () => {
+      $("#fbk", el).disabled = true; $("#fbx", el).innerHTML = `<div class="transcript">Sunny đang đọc bài nói của cô…</div>`;
+      try {
+        const sys = `Bạn là giám khảo nói tiếng Anh thân thiện. Người học là giáo viên Ngữ văn người Việt, trình độ khoảng ${S.level}. Đề: "${T.en}". Đây là bản ghi giọng nói tự động (có thể sai chính tả do máy nghe). Hãy nhận xét bằng tiếng Việt, ngắn gọn, không dùng markdown:
+1) Điểm tốt (2 ý).
+2) Lỗi ngữ pháp/từ vựng chính: ghi câu sai → câu đúng (tối đa 4 lỗi).
+3) Một đoạn mẫu 4–5 câu tiếng Anh đơn giản, tốt hơn, cùng ý.
+4) Điểm ước lượng /10 và một lời khuyên.`;
+        const r = await gemini([{ role: "user", text }], sys);
+        $("#fbx", el).innerHTML = `<div class="transcript">${esc(r)}</div>`;
+      } catch (e) { $("#fbx", el).innerHTML = `<div class="feedback no">⚠️ ${esc(e.message)}</div>`; $("#fbk", el).disabled = false; }
+    };
+    $("#done", el).onclick = onDone;
+  };
+  const startRec = () => {
+    if (!SR) { toast("Máy chưa hỗ trợ ghi âm. Cô mở bằng Chrome nhé"); return; }
+    rec = new SR(); rec.lang = "en-US"; rec.continuous = true; rec.interimResults = true;
+    let base = text;
+    rec.onresult = e => { let fin = "", tmp = ""; for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + " "; else tmp += t; } text = (base + " " + fin).trim(); $("#tr", el).textContent = (text + " " + tmp).trim() || "…"; };
+    rec.onerror = e => { if (e.error === "not-allowed") { toast("Cô cho phép dùng micro nhé"); on = false; } };
+    rec.onend = () => { if (on) startRec(); };  // tự nối lại khi máy ngắt vì im lặng
+    rec.start();
+  };
+  $("#mic", el).onclick = () => {
+    if (on) return finish();
+    if (!SR) return toast("Máy chưa hỗ trợ ghi âm. Cô mở bằng Chrome nhé");
+    speechSynthesis.cancel(); on = true; $("#mic", el).classList.add("on"); $("#tip", el).textContent = "Đang nghe… bấm micro để dừng";
+    startRec();
+    tick = setInterval(() => { left--; $("#tm", el).textContent = fmt(Math.max(0, left)); if (left <= 0) finish(); }, 1000);
+  };
+  $("#skip", el).onclick = () => { on = false; rec && rec.abort(); clearInterval(tick); onDone(); };
+}
+
 /* ----- Tiến bộ ----- */
 function levelReady(lv) {
   const t = TOPICS.filter(x => x.level === lv), g = GRAMMAR.filter(x => x.level === lv);
@@ -719,7 +928,7 @@ Quy tắc:
 - Không dùng định dạng markdown như ** hay #.`;
 }
 const AI_TOPICS = ["Giới thiệu bản thân", "Công việc giáo viên", "Đi chợ, mua sắm", "Du lịch Vũng Tàu", "Món ăn yêu thích", "Luyện phỏng vấn thi B1"];
-VIEWS.ai = () => {
+VIEWS.ai = theme => {
   if (!S.geminiKey) {
     app.innerHTML = hdr("Trợ lý AI") + `<div class="card"><div class="celebrate">🤖</div>
       <p>Trợ lý AI giúp cô <b>trò chuyện bằng tiếng Anh</b>, sửa lỗi và giải thích bằng tiếng Việt. Cô cần dán khóa Gemini (miễn phí) một lần.</p>
@@ -768,6 +977,7 @@ VIEWS.ai = () => {
   $("#ci").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send($("#ci").value); } };
   $("#tps").querySelectorAll(".chip").forEach(c => { if (c.id !== "clr") c.onclick = () => send(`Let's talk about: ${c.textContent}`); });
   $("#clr").onclick = () => { S.chat = []; save(); render(); };
+  if (theme) { S.chat = []; save(); render(); send(`Let's practise this topic: ${theme}. Please start by asking me one easy question.`); }
   let rec = null; stopFns.push(() => rec && rec.abort());
   $("#cm").onclick = () => {
     if (rec) { rec.stop(); return; }
@@ -777,9 +987,9 @@ VIEWS.ai = () => {
 };
 const englishPart = t => t.split("\n").filter(l => !/^\s*(🇻🇳|✏️|💡)/.test(l)).join(" ");
 
-async function gemini(history) {
+async function gemini(history, sys) {
   const body = {
-    systemInstruction: { parts: [{ text: systemPrompt() }] },
+    systemInstruction: { parts: [{ text: sys || systemPrompt() }] },
     contents: history.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
     generationConfig: { temperature: 0.7, maxOutputTokens: 600 }
   };
