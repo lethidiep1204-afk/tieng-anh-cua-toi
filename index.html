@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tiếng Anh của tôi</title>
+<meta name="theme-color" content="#1d9bd1">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f8fc; --card:#fff; --ink:#1c2b39; --muted:#5d7083; --line:#dde7f0;
+  --pri:#1d9bd1; --pri2:#0f7cb0; --ok:#22a06b; --bad:#e2483d; --warn:#f5a524;
+  --soft:#e6f4fb; --radius:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:17px;line-height:1.5}
+button{font:inherit;cursor:pointer;border:0}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding:0 16px 96px}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 0 8px;position:sticky;top:0;background:var(--bg);z-index:5}
+.back{background:var(--card);border:1px solid var(--line);width:42px;height:42px;border-radius:50%;font-size:20px}
+header.top h1{font-size:19px;margin:0;flex:1}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(20,60,90,.06);border:1px solid var(--line)}
+.hero{background:linear-gradient(135deg,#1d9bd1,#38c3a8);color:#fff;border:0}
+.hero .row{display:flex;align-items:center;gap:14px}
+.avatar{width:68px;height:68px;border-radius:50%;background:#fff3;display:grid;place-items:center;font-size:34px;overflow:hidden;flex:none;border:3px solid #fff8}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.hero h2{margin:0;font-size:21px}
+.pill{display:inline-block;padding:3px 12px;border-radius:99px;font-size:14px;font-weight:600;background:#fff3}
+.stats{display:flex;gap:10px;margin-top:14px}
+.stat{flex:1;background:#fff2;border-radius:14px;padding:8px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{font-size:13px}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;background:var(--pri);color:#fff;font-weight:700;font-size:18px;margin-top:10px}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--soft);color:var(--pri2)}
+.btn.ok{background:var(--ok)} .btn.bad{background:var(--bad)}
+.btn.big{font-size:20px;padding:18px;background:#fff;color:var(--pri2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 12px;text-align:left;box-shadow:0 2px 8px rgba(20,60,90,.05)}
+.tile .ic{font-size:30px}
+.tile b{display:block;margin-top:4px}
+.tile small{color:var(--muted);font-size:13px}
+.muted{color:var(--muted)}
+.list-item{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:8px 0;text-align:left}
+.list-item .ic{font-size:26px}
+.list-item .grow{flex:1}
+.lv{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;color:#fff}
+.done{color:var(--ok);font-weight:700}
+.progress{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.progress>i{display:block;height:100%;background:linear-gradient(90deg,#38c3a8,#1d9bd1);border-radius:99px;transition:width .3s}
+/* Thẻ lật */
+.flash{perspective:1000px;height:300px;margin:14px 0}
+.flash .in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+.flash.flip .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;text-align:center;background:var(--card);border:1px solid var(--line);box-shadow:0 6px 18px rgba(20,60,90,.1)}
+.face.bk{transform:rotateY(180deg);background:#fffbea}
+.face .emo{font-size:62px}
+.face .word{font-size:32px;font-weight:800;margin:6px 0}
+.face .hint{color:var(--muted);font-size:14px}
+.say{background:var(--soft);color:var(--pri2);border-radius:99px;padding:8px 16px;font-weight:700;margin:4px}
+.row2{display:flex;gap:10px}
+.row2 .btn{margin-top:0}
+/* Trắc nghiệm */
+.q{font-size:20px;font-weight:700;margin:6px 0 12px}
+.opt{display:block;width:100%;text-align:left;padding:14px 16px;margin:8px 0;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:18px}
+.opt.right{border-color:var(--ok);background:#e5f7ee}
+.opt.wrong{border-color:var(--bad);background:#fde9e7}
+.feedback{padding:12px 14px;border-radius:12px;margin-top:8px;font-weight:600}
+.feedback.good{background:#e5f7ee;color:#11714a}
+.feedback.no{background:#fde9e7;color:#a8261d}
+.explain{background:#f4f9ff;border-left:5px solid var(--pri);padding:12px 14px;border-radius:10px}
+/* Nói */
+.mic{width:96px;height:96px;border-radius:50%;background:var(--bad);color:#fff;font-size:40px;display:block;margin:14px auto;box-shadow:0 6px 16px rgba(226,72,61,.35)}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.sent{font-size:22px;font-weight:700;text-align:center;margin:10px 0}
+.sent .w{padding:0 2px;border-radius:4px}
+.sent .w.hit{color:var(--ok)} .sent .w.miss{color:var(--bad);text-decoration:underline}
+/* Trò chơi ghép */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbtn{padding:14px 8px;border-radius:14px;background:var(--card);border:2px solid var(--line);font-size:16px;min-height:58px}
+.mbtn.sel{border-color:var(--pri);background:var(--soft)}
+.mbtn.gone{visibility:hidden}
+.mbtn.shake{animation:shake .3s;border-color:var(--bad)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+input.txt,textarea.txt,select.txt{width:100%;padding:13px 14px;border-radius:12px;border:2px solid var(--line);font:inherit;font-size:18px;background:#fff}
+input.txt:focus,textarea.txt:focus{outline:0;border-color:var(--pri)}
+/* Chat */
+.chat{display:flex;flex-direction:column;gap:8px;margin:12px 0 130px}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap}
+.msg.me{align-self:flex-end;background:var(--pri);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chatbar{position:fixed;left:0;right:0;bottom:0;background:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.chatbar .inner{max-width:560px;margin:0 auto;display:flex;gap:8px;align-items:flex-end}
+.chatbar textarea{flex:1;min-height:50px;max-height:120px;resize:none}
+.round{width:50px;height:50px;border-radius:50%;background:var(--pri);color:#fff;font-size:22px;flex:none}
+.round.mic2{background:var(--bad)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{background:var(--soft);color:var(--pri2);border-radius:99px;padding:6px 12px;font-size:14px;font-weight:600}
+nav.tab{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:9}
+nav.tab button{background:none;font-size:12px;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px}
+nav.tab button span{font-size:22px}
+nav.tab button.on{color:var(--pri2);font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#1c2b39;color:#fff;padding:10px 18px;border-radius:99px;font-size:15px;z-index:20;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+.center{text-align:center}
+.celebrate{font-size:64px;text-align:center}
+.steps{display:flex;gap:6px;margin:6px 0 2px}
+.steps i{flex:1;height:6px;border-radius:9px;background:var(--line)}
+.steps i.on{background:var(--pri)} .steps i.ok{background:var(--ok)}
+a{color:var(--pri2)}
+ol.guide li{margin:6px 0}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tab" id="tabbar">
+  <button data-go="home"><span>🏠</span>Trang chủ</button>
+  <button data-go="topics"><span>📚</span>Bài học</button>
+  <button data-go="games"><span>🎮</span>Trò chơi</button>
+  <button data-go="ai"><span>🤖</span>Trợ lý AI</button>
+  <button data-go="progress"><span>📈</span>Tiến bộ</button>
+</nav>
+<div class="toast" id="toast"></div>
+<input type="file" id="pickAvatar" accept="image/*" hidden>
+
+<script src="data.js"></script>
+<script>
+/* =========================================================
+   APP "TIẾNG ANH CỦA TÔI" – mã chạy giao diện
+   Dữ liệu học lưu trong điện thoại (localStorage), không gửi đi đâu.
+   ========================================================= */
+const $ = (s, el = document) => el.querySelector(s);
+const app = $("#app");
+const LV_ORDER = ["A0", "A1", "A2", "B1"];
+const KEY = "tienganh-cua-toi-v1";
+const DAY = 86400000;
+const BOX_DAYS = [0, 1, 2, 4, 7, 15, 30]; // khoảng ngày ôn lại theo hộp nhớ
+
+/* ---------- Lưu trữ ---------- */
+function freshState() {
+  return { name: "cô Điệp", level: null, placed: false, avatar: null,
+    cards: {}, doneTopics: [], doneGrammar: [], doneReading: [],
+    xp: 0, streak: 0, lastDay: null, days: {},
+    rate: 0.85, geminiKey: "", model: "", chat: [] };
+}
+let S;
+try { S = Object.assign(freshState(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
+catch (e) { S = freshState(); }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { toast("Bộ nhớ máy đầy, chưa lưu được"); } }
+
+/* Link cài đặt khóa: ...#key=AIza... → lưu khóa rồi xóa khỏi thanh địa chỉ */
+function readKeyLink() {
+  const m = location.hash.match(/key=([^&]+)/);
+  if (m) { S.geminiKey = decodeURIComponent(m[1]).trim(); S.model = ""; save();
+    history.replaceState(null, "", location.pathname + location.search);
+    setTimeout(() => toast("✅ Đã lưu khóa Gemini vào máy"), 400); }
+}
+readKeyLink();
+window.addEventListener("hashchange", readKeyLink);
+
+/* ---------- Tiện ích ---------- */
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), 2200); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const today = () => new Date().toLocaleDateString("en-CA");
+const wkey = (t, w) => t.id + "|" + w.en;
+const allWords = () => TOPICS.flatMap(t => t.words.map(w => ({ ...w, topic: t, key: wkey(t, w), level: t.level })));
+const lvBadge = lv => `<span class="lv" style="background:${LEVELS[lv].color}">${lv}</span>`;
+
+function addXP(n) {
+  S.xp += n;
+  const d = today();
+  if (S.lastDay !== d) {
+    const y = new Date(Date.now() - DAY).toLocaleDateString("en-CA");
+    S.streak = S.lastDay === y ? S.streak + 1 : 1;
+    S.lastDay = d;
+  }
+  S.days[d] = (S.days[d] || 0) + n;
+  save();
+}
+
+/* ---------- Giọng đọc & nhận diện giọng nói ---------- */
+let enVoice = null;
+function pickVoice() {
+  const vs = speechSynthesis.getVoices().filter(v => /^en[-_]/i.test(v.lang));
+  enVoice = vs.find(v => /en[-_]US/i.test(v.lang) && /google|samantha|female/i.test(v.name)) || vs.find(v => /en[-_]US/i.test(v.lang)) || vs[0] || null;
+}
+if ("speechSynthesis" in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function speak(text, rate) {
+  if (!("speechSynthesis" in window)) return toast("Máy chưa hỗ trợ đọc to");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US"; if (enVoice) u.voice = enVoice;
+  u.rate = rate || S.rate;
+  speechSynthesis.speak(u);
+}
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+function listen(onText, onEnd) {
+  if (!SR) { toast("Máy chưa hỗ trợ ghi âm. Cô hãy mở bằng Chrome nhé"); onEnd && onEnd(); return null; }
+  const r = new SR(); r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3;
+  r.onresult = e => onText([...e.results[0]].map(a => a.transcript));
+  r.onerror = e => { if (e.error === "not-allowed") toast("Cô cho phép dùng micro để luyện nói nhé"); else if (e.error === "no-speech") toast("Em chưa nghe thấy, cô nói to hơn chút nhé"); };
+  r.onend = () => onEnd && onEnd();
+  r.start(); return r;
+}
+const norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
+function scoreSpeech(target, alts) {
+  const tw = norm(target).split(" ");
+  let best = { score: 0, hits: [] };
+  alts.forEach(a => {
+    const said = norm(a).split(" ");
+    const hits = tw.map(w => said.includes(w));
+    const sc = Math.round(100 * hits.filter(Boolean).length / tw.length);
+    if (sc >= best.score) best = { score: sc, hits };
+  });
+  return best;
+}
+
+/* ---------- Lặp lại ngắt quãng ---------- */
+function rate(key, remembered) {
+  const c = S.cards[key] || { box: 0, due: 0 };
+  c.box = remembered ? Math.min(c.box + 1, BOX_DAYS.length - 1) : 0;
+  c.due = Date.now() + BOX_DAYS[c.box] * DAY - 3600000;
+  S.cards[key] = c; save();
+}
+const dueWords = () => allWords().filter(w => S.cards[w.key] && S.cards[w.key].due <= Date.now());
+const learnedCount = () => Object.keys(S.cards).length;
+const masteredCount = () => Object.values(S.cards).filter(c => c.box >= 3).length;
+
+/* ---------- Điều hướng ---------- */
+let stopFns = [];
+function go(view, arg) {
+  stopFns.forEach(f => f()); stopFns = [];
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  window.scrollTo(0, 0);
+  if (!S.placed && view !== "placement" && view !== "welcome") view = "welcome";
+  (VIEWS[view] || VIEWS.home)(arg);
+  document.querySelectorAll("nav.tab button").forEach(b => b.classList.toggle("on", b.dataset.go === view));
+  $("#tabbar").style.display = (["welcome", "placement", "lesson"].includes(view)) ? "none" : "flex";
+}
+document.querySelectorAll("nav.tab button").forEach(b => b.onclick = () => go(b.dataset.go));
+const hdr = (title, back = "home") => `<header class="top"><button class="back" onclick="go('${back}')">←</button><h1>${title}</h1></header>`;
+
+/* ---------- Câu hỏi trắc nghiệm dùng chung ---------- */
+function quiz(el, questions, onDone, opts = {}) {
+  let i = 0, right = 0;
+  const show = () => {
+    if (i >= questions.length) return onDone(right, questions.length);
+    const q = questions[i];
+    const order = shuffle(q.o.map((t, k) => ({ t, k })));
+    el.innerHTML = `<div class="muted">Câu ${i + 1}/${questions.length}</div>
+      <div class="progress"><i style="width:${100 * i / questions.length}%"></i></div>
+      ${q.audio ? `<button class="say" id="qa">🔊 Nghe lại</button>` : ""}
+      <div class="q">${esc(q.q)}</div>
+      ${order.map(o => `<button class="opt" data-k="${o.k}">${esc(o.t)}</button>`).join("")}
+      <div id="fb"></div>`;
+    if (q.audio) { $("#qa", el).onclick = () => speak(q.audio); speak(q.audio); }
+    el.querySelectorAll(".opt").forEach(b => b.onclick = () => {
+      if (el._lock) return; el._lock = true;
+      const ok = +b.dataset.k === q.a;
+      if (ok) right++;
+      b.classList.add(ok ? "right" : "wrong");
+      el.querySelector(`.opt[data-k="${q.a}"]`).classList.add("right");
+      opts.onAnswer && opts.onAnswer(q, ok);
+      if (opts.silent) { setTimeout(() => { el._lock = false; i++; show(); }, 350); return; }
+      $("#fb", el).innerHTML = `<div class="feedback ${ok ? "good" : "no"}">${ok ? "🎉 Chính xác!" : "Chưa đúng. Đáp án: " + esc(q.o[q.a])}</div>
+        <button class="btn" id="nx">Tiếp tục →</button>`;
+      $("#nx", el).onclick = () => { el._lock = false; i++; show(); };
+    });
+  };
+  show();
+}
+
+/* =========================================================
+   CÁC MÀN HÌNH
+   ========================================================= */
+const VIEWS = {};
+
+/* ----- Chào mừng ----- */
+VIEWS.welcome = () => {
+  app.innerHTML = `<div class="card hero center" style="margin-top:30px">
+    <div class="celebrate">🌈</div>
+    <h2>Chào ${esc(S.name)}!</h2>
+    <p>App sẽ làm một bài kiểm tra ngắn (20 câu, khoảng 10 phút) để biết cô đang ở trình độ nào, rồi xếp bài học vừa sức.</p>
+    <button class="btn big" onclick="go('placement')">Bắt đầu kiểm tra</button>
+    <button class="btn sec" style="background:#fff3;color:#fff" id="skip">Tôi mới bắt đầu, học từ đầu</button>
+  </div>`;
+  $("#skip").onclick = () => { S.level = "A0"; S.placed = true; save(); go("home"); };
+};
+
+/* ----- Kiểm tra đầu vào ----- */
+VIEWS.placement = () => {
+  app.innerHTML = hdr("Kiểm tra trình độ", S.placed ? "progress" : "welcome") + `<div class="card" id="pq"></div>`;
+  const per = { A0: 0, A1: 0, A2: 0, B1: 0 };
+  quiz($("#pq"), PLACEMENT, () => {
+    let lv = "A0";
+    if (per.A0 >= 4) lv = "A1";
+    if (lv === "A1" && per.A1 >= 3) lv = "A2";
+    if (lv === "A2" && per.A2 >= 3) lv = "B1";
+    S.level = lv; S.placed = true; addXP(20); save();
+    $("#pq").innerHTML = `<div class="celebrate">🏅</div>
+      <h2 class="center">Trình độ của cô: ${lvBadge(lv)} ${LEVELS[lv].name}</h2>
+      <p class="muted center">Đúng: A0 ${per.A0}/5 · A1 ${per.A1}/5 · A2 ${per.A2}/5 · B1 ${per.B1}/5</p>
+      <p>App sẽ ưu tiên bài học cấp ${lv}. Cô vẫn có thể mở bài cấp khác trong mục <b>Bài học</b>.</p>
+      <button class="btn" onclick="go('home')">Vào học thôi!</button>`;
+  }, { silent: true, onAnswer: (q, ok) => { if (ok) per[q.lv]++; } });
+};
+
+/* ----- Trang chủ ----- */
+VIEWS.home = () => {
+  const lv = S.level, due = dueWords().length;
+  const lvTopics = TOPICS.filter(t => t.level === lv);
+  const pct = Math.round(100 * lvTopics.filter(t => S.doneTopics.includes(t.id)).length / lvTopics.length);
+  const hello = new Date().getHours() < 11 ? "Chào buổi sáng" : new Date().getHours() < 18 ? "Chào buổi chiều" : "Chào buổi tối";
+  app.innerHTML = `
+  <div class="card hero" style="margin-top:16px">
+    <div class="row">
+      <button class="avatar" id="av" title="Đổi ảnh đại diện">${S.avatar ? `<img src="${S.avatar}" alt="">` : "👩‍🏫"}</button>
+      <div><div style="opacity:.9">${hello},</div><h2>${esc(S.name)}</h2>
+      <span class="pill">Trình độ ${lv} · ${LEVELS[lv].name}</span></div>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>🔥 ${S.streak}</b><span>ngày liên tiếp</span></div>
+      <div class="stat"><b>${learnedCount()}</b><span>từ đã học</span></div>
+      <div class="stat"><b>⭐ ${S.xp}</b><span>điểm</span></div>
+    </div>
+    <button class="btn big" onclick="go('lesson')">▶ Bài học hôm nay (10–15 phút)</button>
+  </div>
+  <div class="card">
+    <b>Tiến độ cấp ${lv}</b> <span class="muted">${pct}%</span>
+    <div class="progress"><i style="width:${pct}%"></i></div>
+    ${due ? `<button class="btn sec" onclick="go('review')">🔁 Ôn ${due} từ đến hạn</button>` : `<div class="muted">Hôm nay chưa có từ nào cần ôn 👍</div>`}
+  </div>
+  <div class="grid">
+    <button class="tile" onclick="go('topics')"><div class="ic">🃏</div><b>Từ vựng</b><small>Thẻ lật theo chủ đề</small></button>
+    <button class="tile" onclick="go('grammarList')"><div class="ic">📐</div><b>Ngữ pháp</b><small>Giải thích bằng tiếng Việt</small></button>
+    <button class="tile" onclick="go('readingList')"><div class="ic">📖</div><b>Đọc hiểu</b><small>Đoạn văn ngắn</small></button>
+    <button class="tile" onclick="go('speakList')"><div class="ic">🎤</div><b>Nghe & nói</b><small>Đọc theo, chấm phát âm</small></button>
+    <button class="tile" onclick="go('games')"><div class="ic">🎮</div><b>Trò chơi</b><small>Ôn tập vui</small></button>
+    <button class="tile" onclick="go('ai')"><div class="ic">🤖</div><b>Trợ lý AI</b><small>Trò chuyện tiếng Anh</small></button>
+  </div>
+  <button class="btn sec" style="margin-top:16px" onclick="go('settings')">⚙️ Cài đặt</button>`;
+  $("#av").onclick = () => $("#pickAvatar").click();
+};
+
+/* Đổi ảnh đại diện: thu nhỏ ảnh, lưu trong máy */
+$("#pickAvatar").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"), s = 240, m = Math.min(img.width, img.height);
+    c.width = c.height = s;
+    c.getContext("2d").drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, s, s);
+    S.avatar = c.toDataURL("image/jpeg", 0.85); save(); URL.revokeObjectURL(img.src);
+    toast("Đã đổi ảnh đại diện"); go("home");
+  };
+  img.src = URL.createObjectURL(f); e.target.value = "";
+};
+
+/* ----- Danh sách chủ đề ----- */
+VIEWS.topics = () => {
+  const order = [S.level, ...LV_ORDER.filter(l => l !== S.level)];
+  app.innerHTML = hdr("Từ vựng theo chủ đề") + order.map(lv => `
+    <h3>${lvBadge(lv)} ${LEVELS[lv].name}${lv === S.level ? " <small class='muted'>(cấp của cô)</small>" : ""}</h3>
+    ${TOPICS.filter(t => t.level === lv).map(t => {
+      const n = t.words.filter(w => S.cards[wkey(t, w)]).length;
+      return `<button class="list-item" onclick="go('flash','${t.id}')"><span class="ic">${t.e}</span>
+        <span class="grow"><b>${t.title}</b><br><small class="muted">${n}/${t.words.length} từ đã học</small></span>
+        ${S.doneTopics.includes(t.id) ? `<span class="done">✓</span>` : "›"}</button>`; }).join("")}`).join("");
+};
+
+/* ----- Thẻ lật ----- */
+function flashDeck(el, words, onDone) {
+  let i = 0, known = 0;
+  const show = () => {
+    if (i >= words.length) return onDone(known, words.length);
+    const w = words[i];
+    el.innerHTML = `<div class="muted">Thẻ ${i + 1}/${words.length} · chạm vào thẻ để lật</div>
+      <div class="progress"><i style="width:${100 * i / words.length}%"></i></div>
+      <div class="flash" id="fc"><div class="in">
+        <div class="face"><div class="emo">${w.e}</div><div class="word">${esc(w.en)}</div>
+          <button class="say" data-s="${esc(w.en)}">🔊 Nghe</button><div class="hint">Đoán nghĩa rồi chạm để lật</div></div>
+        <div class="face bk"><div class="word" style="font-size:26px">${esc(w.vi)}</div>
+          <div style="margin:8px 0"><b>${esc(w.ex)}</b><br><span class="muted">${esc(w.exVi)}</span></div>
+          <button class="say" data-s="${esc(w.ex)}">🔊 Nghe câu</button></div>
+      </div></div>
+      <div class="row2"><button class="btn bad" id="no">😅 Chưa nhớ</button><button class="btn ok" id="yes">😊 Nhớ rồi</button></div>`;
+    const fc = $("#fc", el);
+    fc.onclick = e => { if (e.target.classList.contains("say")) { e.stopPropagation(); speak(e.target.dataset.s); return; } fc.classList.toggle("flip"); };
+    speak(w.en);
+    $("#no", el).onclick = () => { rate(w.key, false); words.push(w); i++; show(); };
+    $("#yes", el).onclick = () => { rate(w.key, true); known++; addXP(2); i++; show(); };
+  };
+  show();
+}
+VIEWS.flash = id => {
+  const t = TOPICS.find(x => x.id === id);
+  app.innerHTML = hdr(`${t.e} ${t.title}`, "topics") + `<div id="fd"></div>`;
+  const words = t.words.map(w => ({ ...w, key: wkey(t, w) }));
+  flashDeck($("#fd"), shuffle(words), () => {
+    if (!S.doneTopics.includes(t.id)) S.doneTopics.push(t.id);
+    addXP(10);
+    $("#fd").innerHTML = `<div class="card center"><div class="celebrate">🎉</div><h2>Xong chủ đề “${t.title}”!</h2>
+      <p>Các từ sẽ được nhắc ôn lại đúng lúc cô sắp quên.</p>
+      <button class="btn" onclick="go('game','match:${t.id}')">🎮 Chơi ghép từ chủ đề này</button>
+      <button class="btn sec" onclick="go('topics')">Chọn chủ đề khác</button></div>`;
+  });
+};
+
+/* ----- Ôn từ đến hạn ----- */
+VIEWS.review = () => {
+  app.innerHTML = hdr("Ôn từ đến hạn") + `<div id="fd"></div>`;
+  const ws = shuffle(dueWords()).slice(0, 20);
+  if (!ws.length) { $("#fd").innerHTML = `<div class="card center">Chưa có từ cần ôn 👍</div>`; return; }
+  flashDeck($("#fd"), ws, (k, n) => {
+    $("#fd").innerHTML = `<div class="card center"><div class="celebrate">💪</div><h2>Đã ôn ${n} từ</h2><button class="btn" onclick="go('home')">Về trang chủ</button></div>`;
+  });
+};
+
+/* ----- Ngữ pháp ----- */
+VIEWS.grammarList = () => {
+  const order = [S.level, ...LV_ORDER.filter(l => l !== S.level)];
+  app.innerHTML = hdr("Ngữ pháp") + order.map(lv => `<h3>${lvBadge(lv)} ${LEVELS[lv].name}</h3>` +
+    GRAMMAR.filter(g => g.level === lv).map(g => `<button class="list-item" onclick="go('grammar','${g.id}')"><span class="ic">📐</span><span class="grow"><b>${g.title}</b></span>${S.doneGrammar.includes(g.id) ? `<span class="done">✓</span>` : "›"}</button>`).join("")).join("");
+};
+function grammarBlock(el, g, onDone) {
+  el.innerHTML = `<div class="card"><h2 style="margin-top:0">${g.title}</h2><div class="explain">${g.explain}</div>
+    <button class="btn" id="go">Luyện 5 câu →</button></div>`;
+  $("#go", el).onclick = () => {
+    el.innerHTML = `<div class="card" id="gq"></div>`;
+    quiz($("#gq", el), g.qs, (r, n) => {
+      if (r >= 3 && !S.doneGrammar.includes(g.id)) S.doneGrammar.push(g.id);
+      addXP(r * 2);
+      onDone(r, n);
+    });
+  };
+}
+VIEWS.grammar = id => {
+  const g = GRAMMAR.find(x => x.id === id);
+  app.innerHTML = hdr("Ngữ pháp", "grammarList") + `<div id="gb"></div>`;
+  grammarBlock($("#gb"), g, (r, n) => {
+    $("#gb").innerHTML = `<div class="card center"><div class="celebrate">${r >= 4 ? "🌟" : r >= 3 ? "👍" : "📚"}</div>
+      <h2>Đúng ${r}/${n} câu</h2><p>${r >= 3 ? "Cô nắm được bài rồi!" : "Cô xem lại phần giải thích rồi làm lại nhé."}</p>
+      <button class="btn" onclick="go('grammar','${id}')">Làm lại</button><button class="btn sec" onclick="go('grammarList')">Bài khác</button></div>`;
+  });
+};
+
+/* ----- Đọc hiểu ----- */
+VIEWS.readingList = () => {
+  const order = [S.level, ...LV_ORDER.filter(l => l !== S.level)];
+  app.innerHTML = hdr("Đọc hiểu") + order.map(lv => READINGS.filter(r => r.level === lv).map(r =>
+    `<button class="list-item" onclick="go('reading','${r.id}')"><span class="ic">📖</span><span class="grow"><b>${r.title}</b><br><small class="muted">${lvBadge(lv)} ${esc(r.vi)}</small></span>${S.doneReading.includes(r.id) ? `<span class="done">✓</span>` : "›"}</button>`).join("")).join("");
+};
+VIEWS.reading = id => {
+  const r = READINGS.find(x => x.id === id);
+  app.innerHTML = hdr(r.title, "readingList") + `<div class="card"><p style="font-size:19px">${esc(r.text)}</p>
+    <div class="row2"><button class="btn sec" id="rd">🔊 Nghe cả bài</button><button class="btn sec" id="rdS">🐢 Đọc chậm</button></div>
+    <button class="btn" id="startQ">Trả lời câu hỏi →</button></div><div id="rq"></div>`;
+  $("#rd").onclick = () => speak(r.text);
+  $("#rdS").onclick = () => speak(r.text, 0.65);
+  $("#startQ").onclick = () => {
+    $("#startQ").remove();
+    $("#rq").className = "card";
+    quiz($("#rq"), r.qs, (k, n) => {
+      if (k >= 2 && !S.doneReading.includes(r.id)) S.doneReading.push(r.id);
+      addXP(k * 3);
+      $("#rq").innerHTML = `<div class="center"><div class="celebrate">📗</div><h2>Đúng ${k}/${n}</h2><button class="btn sec" onclick="go('readingList')">Bài đọc khác</button></div>`;
+    });
+  };
+};
+
+/* ----- Nghe & nói ----- */
+VIEWS.speakList = () => {
+  app.innerHTML = hdr("Nghe & nói") + `<p class="muted">Chọn chủ đề. Cô nghe câu mẫu, bấm micro đọc theo, app sẽ tô xanh từ đọc đúng, tô đỏ từ cần luyện thêm.</p>` +
+    [S.level, ...LV_ORDER.filter(l => l !== S.level)].map(lv => TOPICS.filter(t => t.level === lv).map(t =>
+      `<button class="list-item" onclick="go('speak','${t.id}')"><span class="ic">${t.e}</span><span class="grow"><b>${t.title}</b></span>${lvBadge(lv)}</button>`).join("")).join("");
+};
+function speakBlock(el, sentences, onDone) {
+  let i = 0, total = 0, rec = null;
+  stopFns.push(() => rec && rec.abort());
+  const show = () => {
+    if (i >= sentences.length) return onDone(Math.round(total / sentences.length));
+    const s = sentences[i];
+    el.innerHTML = `<div class="muted">Câu ${i + 1}/${sentences.length}</div>
+      <div class="progress"><i style="width:${100 * i / sentences.length}%"></i></div>
+      <div class="sent" id="st">${s.en.split(" ").map(w => `<span class="w">${esc(w)}</span>`).join(" ")}</div>
+      <div class="center muted">${esc(s.vi)}</div>
+      <div class="center" style="margin-top:8px"><button class="say" id="l1">🔊 Nghe</button><button class="say" id="l2">🐢 Nghe chậm</button></div>
+      <button class="mic" id="mic">🎤</button><div class="center muted" id="tip">Bấm micro rồi đọc to câu trên</div>
+      <div id="res"></div>`;
+    $("#l1", el).onclick = () => speak(s.en);
+    $("#l2", el).onclick = () => speak(s.en, 0.6);
+    speak(s.en);
+    $("#mic", el).onclick = () => {
+      if (rec) { rec.stop(); return; }
+      speechSynthesis.cancel();
+      $("#mic", el).classList.add("on"); $("#tip", el).textContent = "Đang nghe… cô đọc đi ạ";
+      rec = listen(alts => {
+        const r = scoreSpeech(s.en, alts);
+        el.querySelectorAll("#st .w").forEach((w, k) => w.className = "w " + (r.hits[k] ? "hit" : "miss"));
+        const msg = r.score >= 85 ? "🌟 Tuyệt vời!" : r.score >= 60 ? "👍 Khá tốt, luyện thêm từ màu đỏ nhé" : "💪 Cô nghe lại rồi thử lần nữa nhé";
+        $("#res", el).innerHTML = `<div class="feedback ${r.score >= 60 ? "good" : "no"}">${msg} – ${r.score}%<br><small>App nghe được: “${esc(alts[0])}”</small></div>
+          <div class="row2" style="margin-top:10px"><button class="btn sec" id="again">Thử lại</button><button class="btn" id="nx">Câu tiếp →</button></div>`;
+        $("#again", el).onclick = () => { $("#res", el).innerHTML = ""; el.querySelectorAll("#st .w").forEach(w => w.className = "w"); };
+        $("#nx", el).onclick = () => { total += r.score; addXP(r.score >= 60 ? 3 : 1); i++; show(); };
+      }, () => { rec = null; const m = $("#mic", el); if (m) { m.classList.remove("on"); $("#tip", el).textContent = "Bấm micro rồi đọc to câu trên"; } });
+    };
+    if (!SR) $("#res", el).innerHTML = `<div class="feedback no">Trình duyệt này chưa ghi âm được. Cô mở app bằng <b>Chrome</b> trên điện thoại nhé. Cô vẫn có thể nghe và đọc theo.</div><button class="btn" id="nx2">Câu tiếp →</button>`, $("#nx2", el).onclick = () => { i++; show(); };
+  };
+  show();
+}
+VIEWS.speak = id => {
+  const t = TOPICS.find(x => x.id === id);
+  app.innerHTML = hdr(`🎤 ${t.title}`, "speakList") + `<div class="card" id="sp"></div>`;
+  speakBlock($("#sp"), shuffle(t.words).slice(0, 5).map(w => ({ en: w.ex, vi: w.exVi })), avg => {
+    $("#sp").innerHTML = `<div class="center"><div class="celebrate">🎙️</div><h2>Điểm nói trung bình: ${avg}%</h2><button class="btn" onclick="go('speak','${id}')">Luyện tiếp</button><button class="btn sec" onclick="go('speakList')">Chủ đề khác</button></div>`;
+  });
+};
+
+/* ----- Trò chơi ----- */
+VIEWS.games = () => {
+  app.innerHTML = hdr("Trò chơi ôn tập") + `<p class="muted">Từ trong trò chơi lấy từ các chủ đề cô đã học (hoặc cấp ${S.level} nếu chưa học).</p>
+    <button class="list-item" onclick="go('game','match')"><span class="ic">🧩</span><span class="grow"><b>Ghép từ – nghĩa</b><br><small class="muted">Chạm từ tiếng Anh rồi chạm nghĩa đúng</small></span>›</button>
+    <button class="list-item" onclick="go('game','listen')"><span class="ic">👂</span><span class="grow"><b>Nghe chọn từ</b><br><small class="muted">Nghe máy đọc, chọn từ đúng</small></span>›</button>
+    <button class="list-item" onclick="go('game','spell')"><span class="ic">✍️</span><span class="grow"><b>Viết đúng chính tả</b><br><small class="muted">Nhìn nghĩa, gõ từ tiếng Anh</small></span>›</button>
+    <button class="list-item" onclick="go('game','fast')"><span class="ic">⚡</span><span class="grow"><b>Nhanh tay 60 giây</b><br><small class="muted">Đúng càng nhiều càng tốt</small></span>›</button>`;
+};
+function gamePool(topicId) {
+  if (topicId) { const t = TOPICS.find(x => x.id === topicId); return t.words.map(w => ({ ...w, key: wkey(t, w) })); }
+  const learned = allWords().filter(w => S.cards[w.key]);
+  return learned.length >= 8 ? learned : allWords().filter(w => w.level === S.level);
+}
+VIEWS.game = arg => {
+  const [kind, tid] = arg.split(":");
+  const pool = gamePool(tid);
+  const titles = { match: "🧩 Ghép từ – nghĩa", listen: "👂 Nghe chọn từ", spell: "✍️ Viết đúng chính tả", fast: "⚡ Nhanh tay 60 giây" };
+  app.innerHTML = hdr(titles[kind], "games") + `<div class="card" id="gm"></div>`;
+  const el = $("#gm");
+  const end = (txt, xp) => { addXP(xp); el.innerHTML = `<div class="center"><div class="celebrate">🏆</div><h2>${txt}</h2><button class="btn" onclick="go('game','${arg}')">Chơi lại</button><button class="btn sec" onclick="go('games')">Trò khác</button></div>`; };
+
+  if (kind === "match") {
+    const ws = shuffle(pool).slice(0, 5); let sel = null, left = ws.length, miss = 0;
+    const L = shuffle(ws.map((w, k) => ({ k, t: w.en, side: "en" }))), R = shuffle(ws.map((w, k) => ({ k, t: w.vi, side: "vi" })));
+    el.innerHTML = `<p class="muted">Ghép mỗi từ với nghĩa đúng.</p><div class="match">${L.map((a, n) => `<button class="mbtn" data-k="${a.k}" data-s="en">${esc(a.t)}</button><button class="mbtn" data-k="${R[n].k}" data-s="vi">${esc(R[n].t)}</button>`).join("")}</div>`;
+    el.querySelectorAll(".mbtn").forEach(b => b.onclick = () => {
+      if (b.dataset.s === "en") speak(b.textContent);
+      if (!sel) { sel = b; b.classList.add("sel"); return; }
+      if (sel === b) { b.classList.remove("sel"); sel = null; return; }
+      if (sel.dataset.s === b.dataset.s) { sel.classList.remove("sel"); sel = b; b.classList.add("sel"); return; }
+      if (sel.dataset.k === b.dataset.k) { sel.classList.add("gone"); b.classList.add("gone"); left--; if (!left) setTimeout(() => end(`Xong! Sai ${miss} lần`, 8), 300); }
+      else { miss++; [sel, b].forEach(x => { x.classList.add("shake"); setTimeout(() => x.classList.remove("shake"), 350); }); }
+      sel.classList.remove("sel"); sel = null;
+    });
+  }
+  if (kind === "listen" || kind === "fast") {
+    const ws = shuffle(pool).slice(0, kind === "fast" ? 30 : 8);
+    const qs = ws.map(w => {
+      const wrong = shuffle(pool.filter(x => x.en !== w.en)).slice(0, 3);
+      const o = shuffle([w, ...wrong]);
+      return kind === "listen" ? { q: "Máy vừa đọc từ nào?", audio: w.en, o: o.map(x => x.en), a: o.indexOf(w) }
+                               : { q: `${w.e} ${w.vi}`, o: o.map(x => x.en), a: o.indexOf(w) };
+    });
+    if (kind === "listen") quiz(el, qs, (r, n) => end(`Đúng ${r}/${n} từ`, r * 2));
+    else {
+      let right = 0, timeLeft = 60;
+      const box = document.createElement("div"); el.before(box);
+      box.innerHTML = `<div class="card center" style="margin-bottom:0"><b id="tm">⏱ 60 giây</b> · Đúng: <b id="sc">0</b></div>`;
+      const tick = setInterval(() => { timeLeft--; const t = $("#tm"); if (t) t.textContent = `⏱ ${timeLeft} giây`; if (timeLeft <= 0) { clearInterval(tick); box.remove(); end(`Hết giờ! Đúng ${right} từ`, right * 2); } }, 1000);
+      stopFns.push(() => clearInterval(tick));
+      quiz(el, qs, () => { clearInterval(tick); box.remove(); end(`Xuất sắc! Đúng ${right} từ`, right * 2); },
+        { silent: true, onAnswer: (q, ok) => { if (ok) { right++; $("#sc").textContent = right; } } });
+    }
+  }
+  if (kind === "spell") {
+    const ws = shuffle(pool).slice(0, 6); let i = 0, right = 0;
+    const show = () => {
+      if (i >= ws.length) return end(`Viết đúng ${right}/${ws.length} từ`, right * 3);
+      const w = ws[i];
+      const hint = w.en.split("").map((c, k) => c === " " ? " " : (k === 0 ? c : "_")).join(" ");
+      el.innerHTML = `<div class="muted">Từ ${i + 1}/${ws.length}</div><div class="celebrate" style="font-size:50px">${w.e}</div>
+        <div class="q center">${esc(w.vi)}</div><div class="center muted" style="letter-spacing:2px">${hint}</div>
+        <input class="txt" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Anh…" style="margin-top:12px">
+        <div class="row2" style="margin-top:10px"><button class="btn sec" id="hear">🔊 Gợi ý</button><button class="btn" id="chk">Kiểm tra</button></div><div id="fb"></div>`;
+      $("#ans").focus();
+      $("#hear").onclick = () => speak(w.en);
+      const check = () => {
+        const ok = norm($("#ans").value) === norm(w.en);
+        if (ok) right++;
+        $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "no"}">${ok ? "🎉 Đúng rồi!" : "Đáp án: <b>" + esc(w.en) + "</b>"}</div><button class="btn" id="nx">Tiếp →</button>`;
+        speak(w.en); $("#chk").disabled = true;
+        $("#nx").onclick = () => { i++; show(); };
+      };
+      $("#chk").onclick = check;
+      $("#ans").onkeydown = e => { if (e.key === "Enter" && !$("#chk").disabled) check(); };
+    };
+    show();
+  }
+};
+
+/* ----- Bài học hôm nay: từ mới → ôn → nói → ngữ pháp → trò chơi ----- */
+VIEWS.lesson = () => {
+  const lv = S.level;
+  const topic = TOPICS.find(t => t.level === lv && !S.doneTopics.includes(t.id))
+             || TOPICS.find(t => t.level === lv && t.words.some(w => !S.cards[wkey(t, w)]))
+             || shuffle(TOPICS.filter(t => t.level === lv))[0];
+  const newWords = topic.words.filter(w => !S.cards[wkey(topic, w)]).slice(0, 6).map(w => ({ ...w, key: wkey(topic, w) }));
+  const learnWords = newWords.length ? newWords : shuffle(topic.words).slice(0, 6).map(w => ({ ...w, key: wkey(topic, w) }));
+  const reviews = shuffle(dueWords().filter(w => !learnWords.some(n => n.key === w.key))).slice(0, 8);
+  const gram = GRAMMAR.find(g => g.level === lv && !S.doneGrammar.includes(g.id)) || shuffle(GRAMMAR.filter(g => g.level === lv))[0];
+  const steps = [
+    { name: "Từ mới", run: (el, nx) => flashDeck(el, learnWords.slice(), nx) },
+    ...(reviews.length ? [{ name: "Ôn tập", run: (el, nx) => flashDeck(el, reviews, nx) }] : []),
+    { name: "Nói", run: (el, nx) => speakBlock(el, learnWords.slice(0, 3).map(w => ({ en: w.ex, vi: w.exVi })), nx) },
+    { name: "Ngữ pháp", run: (el, nx) => grammarBlock(el, gram, nx) },
+    { name: "Ôn nhanh", run: (el, nx) => {
+        const qs = learnWords.map(w => { const o = shuffle([w, ...shuffle(allWords().filter(x => x.level === lv && x.en !== w.en)).slice(0, 2)]); return { q: `“${w.vi}” là từ nào?`, o: o.map(x => x.en), a: o.indexOf(w) }; });
+        quiz(el, qs, nx); } }
+  ];
+  let k = 0;
+  app.innerHTML = `<header class="top"><button class="back" onclick="go('home')">✕</button><h1>Bài hôm nay: ${topic.e} ${topic.title}</h1></header>
+    <div class="steps">${steps.map(() => "<i></i>").join("")}</div><div class="muted" id="stn"></div><div id="ls"></div>`;
+  const next = () => {
+    document.querySelectorAll(".steps i").forEach((b, n) => b.className = n < k ? "ok" : n === k ? "on" : "");
+    if (k >= steps.length) {
+      if (!topic.words.some(w => !S.cards[wkey(topic, w)]) && !S.doneTopics.includes(topic.id)) S.doneTopics.push(topic.id);
+      addXP(15);
+      $("#stn").textContent = "";
+      $("#ls").innerHTML = `<div class="card center"><div class="celebrate">🎊</div><h2>Hoàn thành bài hôm nay!</h2>
+        <p>Chuỗi học: 🔥 ${S.streak} ngày · Tổng điểm ⭐ ${S.xp}</p>${levelUpHint()}
+        <button class="btn" onclick="go('ai')">🤖 Trò chuyện với trợ lý AI</button><button class="btn sec" onclick="go('home')">Về trang chủ</button></div>`;
+      return;
+    }
+    $("#stn").textContent = `Bước ${k + 1}/${steps.length}: ${steps[k].name}`;
+    const box = $("#ls"); box.innerHTML = `<div class="card" id="stepbox"></div>`;
+    steps[k].run($("#stepbox"), () => { k++; next(); });
+  };
+  next();
+};
+
+/* ----- Tiến bộ ----- */
+function levelReady(lv) {
+  const t = TOPICS.filter(x => x.level === lv), g = GRAMMAR.filter(x => x.level === lv);
+  const p = (t.filter(x => S.doneTopics.includes(x.id)).length + g.filter(x => S.doneGrammar.includes(x.id)).length) / (t.length + g.length);
+  return p;
+}
+function levelUpHint() {
+  const i = LV_ORDER.indexOf(S.level);
+  if (i < LV_ORDER.length - 1 && levelReady(S.level) >= 0.8)
+    return `<div class="feedback good">🚀 Cô đã học ${Math.round(levelReady(S.level) * 100)}% cấp ${S.level}. Sẵn sàng lên cấp ${LV_ORDER[i + 1]}!
+      <button class="btn ok" onclick="S.level='${LV_ORDER[i + 1]}';save();toast('Đã lên cấp ${LV_ORDER[i + 1]}');go('home')">Lên cấp ${LV_ORDER[i + 1]}</button></div>`;
+  return "";
+}
+VIEWS.progress = () => {
+  const last7 = [...Array(7)].map((_, k) => { const d = new Date(Date.now() - (6 - k) * DAY); return { d: d.toLocaleDateString("vi-VN", { weekday: "short" }), v: S.days[d.toLocaleDateString("en-CA")] || 0 }; });
+  const mx = Math.max(10, ...last7.map(x => x.v));
+  app.innerHTML = hdr("Tiến bộ của tôi") + `
+  <div class="card"><h3 style="margin-top:0">Trình độ hiện tại: ${lvBadge(S.level)} ${LEVELS[S.level].name}</h3>
+    ${LV_ORDER.map(lv => { const p = Math.round(levelReady(lv) * 100); return `<div>${lvBadge(lv)} <small class="muted">${p}%</small><div class="progress"><i style="width:${p}%"></i></div></div>`; }).join("")}
+    ${levelUpHint()}</div>
+  <div class="card"><b>Điểm 7 ngày qua</b>
+    <div style="display:flex;align-items:flex-end;gap:8px;height:120px;margin-top:10px">${last7.map(x => `<div style="flex:1;text-align:center"><div style="height:${Math.round(90 * x.v / mx)}px;background:var(--pri);border-radius:8px 8px 0 0;min-height:3px"></div><small class="muted">${x.d}</small></div>`).join("")}</div></div>
+  <div class="card"><div class="stats" style="margin:0">
+    <div class="stat" style="background:var(--soft)"><b>${learnedCount()}</b><span>từ đã học</span></div>
+    <div class="stat" style="background:#e5f7ee"><b>${masteredCount()}</b><span>từ nhớ chắc</span></div>
+    <div class="stat" style="background:#fff3d6"><b>🔥 ${S.streak}</b><span>ngày liên tiếp</span></div></div></div>
+  <div class="card"><b>Đổi cấp độ thủ công</b><div class="chips">${LV_ORDER.map(lv => `<button class="chip" onclick="S.level='${lv}';save();toast('Đã chuyển sang ${lv}');go('progress')">${lv} – ${LEVELS[lv].name}</button>`).join("")}</div>
+    <button class="btn sec" onclick="go('placement')">📝 Làm lại bài kiểm tra trình độ</button></div>`;
+};
+
+/* ----- Cài đặt ----- */
+VIEWS.settings = () => {
+  app.innerHTML = hdr("Cài đặt") + `
+  <div class="card"><b>Tên hiển thị</b><input class="txt" id="nm" value="${esc(S.name)}" style="margin-top:8px">
+    <button class="btn sec" id="av2">🖼️ Đổi ảnh đại diện (chọn ảnh trong máy)</button>
+    ${S.avatar ? `<button class="btn sec" id="avx">Bỏ ảnh đại diện</button>` : ""}</div>
+  <div class="card"><b>Tốc độ giọng đọc: <span id="rv">${S.rate}</span></b>
+    <input type="range" id="rt" min="0.5" max="1.2" step="0.05" value="${S.rate}" style="width:100%">
+    <button class="btn sec" id="tst">🔊 Nghe thử</button></div>
+  <div class="card"><b>🤖 Khóa Gemini cho trợ lý AI</b>
+    <p class="muted" style="margin:4px 0">Khóa chỉ lưu trên điện thoại này.</p>
+    <input class="txt" id="gk" type="password" placeholder="Dán khóa bắt đầu bằng AIza…" value="${esc(S.geminiKey)}">
+    <button class="btn" id="svk">Lưu khóa</button>
+    <details style="margin-top:10px"><summary><b>Cách lấy khóa miễn phí</b></summary>${keyGuide()}</details></div>
+  <div class="card"><b>Cài app lên màn hình chính</b>
+    <p class="muted">Trên Chrome (Android): bấm nút ⋮ góc trên → <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>).<br>Trên iPhone (Safari): bấm nút Chia sẻ ⬆️ → <b>Thêm vào MH chính</b>.</p></div>
+  <div class="card"><button class="btn bad" id="rs">Xóa toàn bộ dữ liệu học</button></div>`;
+  $("#nm").onchange = e => { S.name = e.target.value.trim() || "cô Điệp"; save(); toast("Đã lưu tên"); };
+  $("#av2").onclick = () => $("#pickAvatar").click();
+  if ($("#avx")) $("#avx").onclick = () => { S.avatar = null; save(); go("settings"); };
+  $("#rt").oninput = e => { S.rate = +e.target.value; $("#rv").textContent = S.rate; save(); };
+  $("#tst").onclick = () => speak("Hello! How are you today?");
+  $("#svk").onclick = () => { S.geminiKey = $("#gk").value.trim(); S.model = ""; save(); toast(S.geminiKey ? "Đã lưu khóa" : "Đã xóa khóa"); };
+  $("#rs").onclick = () => { if (confirm("Xóa hết tiến độ học? Không khôi phục được.")) { const k = S.geminiKey; S = freshState(); S.geminiKey = k; save(); go("welcome"); } };
+};
+function keyGuide() {
+  return `<ol class="guide">
+    <li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và đăng nhập bằng tài khoản Gmail của cô.</li>
+    <li>Bấm <b>Create API key</b> (Tạo khóa API), chọn dự án mặc định nếu được hỏi.</li>
+    <li>Bấm biểu tượng sao chép bên cạnh khóa (chuỗi bắt đầu bằng <b>AIza</b>).</li>
+    <li>Quay lại app, dán vào ô ở trên rồi bấm <b>Lưu khóa</b>.</li></ol>
+    <p class="muted">Gói miễn phí đủ cho việc luyện tập hằng ngày. Không chia sẻ khóa cho người khác.</p>`;
+}
+
+/* ----- Trợ lý AI (Gemini) ----- */
+function systemPrompt() {
+  return `Bạn là gia sư tiếng Anh thân thiện tên "Sunny", đang trò chuyện với ${S.name}, một giáo viên Ngữ văn người Việt, trình độ tiếng Anh ${S.level} (thang CEFR).
+Quy tắc:
+- Trò chuyện bằng tiếng Anh đơn giản, phù hợp trình độ ${S.level}: câu ngắn, từ thông dụng. Mỗi lượt trả lời tối đa 4 câu tiếng Anh, luôn kết thúc bằng một câu hỏi để người học trả lời tiếp.
+- Nếu câu của người học có lỗi, thêm cuối câu trả lời một dòng bắt đầu bằng "✏️ Sửa:" ghi câu đúng, và một dòng "💡" giải thích ngắn bằng tiếng Việt.
+- Dưới phần tiếng Anh, thêm dòng "🇻🇳" dịch nghĩa sang tiếng Việt (với trình độ A0, A1, A2).
+- Nếu người học viết tiếng Việt, hãy giúp họ nói câu đó bằng tiếng Anh rồi tiếp tục trò chuyện.
+- Chỉ nói về việc học tiếng Anh và các chủ đề đời thường, trường học, du lịch, sách. Không bịa thông tin; nếu không chắc thì nói rõ.
+- Không dùng định dạng markdown như ** hay #.`;
+}
+const AI_TOPICS = ["Giới thiệu bản thân", "Công việc giáo viên", "Đi chợ, mua sắm", "Du lịch Vũng Tàu", "Món ăn yêu thích", "Luyện phỏng vấn thi B1"];
+VIEWS.ai = () => {
+  if (!S.geminiKey) {
+    app.innerHTML = hdr("Trợ lý AI") + `<div class="card"><div class="celebrate">🤖</div>
+      <p>Trợ lý AI giúp cô <b>trò chuyện bằng tiếng Anh</b>, sửa lỗi và giải thích bằng tiếng Việt. Cô cần dán khóa Gemini (miễn phí) một lần.</p>
+      ${keyGuide()}
+      <input class="txt" id="gk" type="password" placeholder="Dán khóa AIza…"><button class="btn" id="svk">Lưu khóa và bắt đầu</button></div>`;
+    $("#svk").onclick = () => { const k = $("#gk").value.trim(); if (!/^AIza/.test(k)) return toast("Khóa thường bắt đầu bằng AIza…"); S.geminiKey = k; save(); go("ai"); };
+    return;
+  }
+  app.innerHTML = hdr("🤖 Trò chuyện với Sunny") + `
+    <div class="chips" id="tps">${AI_TOPICS.map(t => `<button class="chip">${t}</button>`).join("")}<button class="chip" id="clr" style="background:#fde9e7;color:#a8261d">🗑 Cuộc trò chuyện mới</button></div>
+    <div class="chat" id="chat"></div>
+    <div class="chatbar"><div class="inner">
+      <button class="round mic2" id="cm" title="Nói">🎤</button>
+      <textarea class="txt" id="ci" rows="1" placeholder="Viết tiếng Anh (hoặc tiếng Việt)…"></textarea>
+      <button class="round" id="cs">➤</button></div></div>`;
+  const chat = $("#chat");
+  const render = () => {
+    chat.innerHTML = (S.chat.length ? "" : `<div class="msg ai">Hi ${esc(S.name.replace(/^cô\s*/i, ""))}! I'm Sunny, your English buddy. 😊 How are you today?\n🇻🇳 Chào cô! Mình là Sunny, bạn học tiếng Anh của cô. Hôm nay cô thế nào?</div>`) +
+      S.chat.map((m, k) => `<div class="msg ${m.role === "user" ? "me" : "ai"}">${esc(m.text)}${m.role === "model" ? `<br><button class="say" data-k="${k}" style="margin:6px 0 0">🔊 Nghe</button>` : ""}</div>`).join("");
+    chat.querySelectorAll(".say").forEach(b => b.onclick = () => speak(englishPart(S.chat[+b.dataset.k].text)));
+    window.scrollTo(0, document.body.scrollHeight);
+  };
+  render();
+  let busy = false, lastSend = 0;
+  const send = async text => {
+    text = (text || "").trim();
+    if (!text || busy) return;
+    if (text.length > 500) return toast("Câu hơi dài, cô viết ngắn hơn 500 kí tự nhé");
+    if (Date.now() - lastSend < 2500) return toast("Cô đợi chút rồi gửi tiếp nhé");
+    busy = true; lastSend = Date.now();
+    S.chat.push({ role: "user", text }); S.chat = S.chat.slice(-30); save(); render();
+    $("#ci").value = "";
+    const wait = document.createElement("div"); wait.className = "msg ai"; wait.textContent = "Sunny đang trả lời…"; chat.appendChild(wait);
+    try {
+      const reply = await gemini(S.chat);
+      S.chat.push({ role: "model", text: reply }); save(); render();
+      speak(englishPart(reply));
+      addXP(2);
+    } catch (e) {
+      wait.textContent = "⚠️ " + e.message;
+      S.chat.pop(); save();
+    }
+    busy = false;
+  };
+  $("#cs").onclick = () => send($("#ci").value);
+  $("#ci").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send($("#ci").value); } };
+  $("#tps").querySelectorAll(".chip").forEach(c => { if (c.id !== "clr") c.onclick = () => send(`Let's talk about: ${c.textContent}`); });
+  $("#clr").onclick = () => { S.chat = []; save(); render(); };
+  let rec = null; stopFns.push(() => rec && rec.abort());
+  $("#cm").onclick = () => {
+    if (rec) { rec.stop(); return; }
+    speechSynthesis.cancel(); $("#cm").classList.add("mic", "on");
+    rec = listen(alts => { $("#ci").value = alts[0]; send(alts[0]); }, () => { rec = null; const m = $("#cm"); if (m) m.classList.remove("mic", "on"); });
+  };
+};
+const englishPart = t => t.split("\n").filter(l => !/^\s*(🇻🇳|✏️|💡)/.test(l)).join(" ");
+
+async function gemini(history) {
+  const body = {
+    systemInstruction: { parts: [{ text: systemPrompt() }] },
+    contents: history.map(m => ({ role: m.role, parts: [{ text: m.text }] })),
+    generationConfig: { temperature: 0.7, maxOutputTokens: 600 }
+  };
+  const call = async model => {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": S.geminiKey }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    return { ok: r.ok, status: r.status, j };
+  };
+  if (!navigator.onLine) throw new Error("Máy đang không có mạng. Trợ lý AI cần Internet.");
+  let model = S.model || "gemini-flash-latest";
+  let res = await call(model);
+  if (res.status === 404 || res.status === 400 && /model/i.test(JSON.stringify(res.j))) {
+    model = await findModel(); if (model) res = await call(model);
+  }
+  if (!res.ok) {
+    const msg = (res.j.error && res.j.error.message) || "";
+    if (res.status === 400 && /API key/i.test(msg) || res.status === 403) throw new Error("Khóa Gemini chưa đúng. Cô vào Cài đặt kiểm tra lại khóa nhé.");
+    if (res.status === 429) throw new Error("Đã dùng hết lượt miễn phí tạm thời. Cô thử lại sau ít phút nhé.");
+    throw new Error("Chưa kết nối được trợ lý AI (" + res.status + "). Cô thử lại sau nhé.");
+  }
+  S.model = model; save();
+  const c = res.j.candidates && res.j.candidates[0];
+  const txt = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || "").join("").trim() : "";
+  return txt || "Sorry, can you say that again? 🇻🇳 Xin lỗi, cô nói lại được không?";
+}
+/* Tự tìm mẫu Gemini "flash" còn hoạt động nếu tên mẫu mặc định đổi */
+async function findModel() {
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=100", { headers: { "x-goog-api-key": S.geminiKey } });
+    const j = await r.json();
+    const ms = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/.test(m.name) && !/image|tts|audio|live|exp|preview|lite/.test(m.name));
+    ms.sort((a, b) => b.name.localeCompare(a.name, undefined, { numeric: true }));
+    return ms[0] ? ms[0].name.replace("models/", "") : null;
+  } catch (e) { return null; }
+}
+
+/* ---------- Khởi động ---------- */
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+go(S.placed ? "home" : "welcome");
+</script>
+</body>
+</html>
