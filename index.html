@@ -229,13 +229,36 @@ function speak(text, rate) {
   speechSynthesis.speak(u);
 }
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-function listen(onText, onEnd) {
-  if (!SR) { toast("Máy chưa hỗ trợ ghi âm. Cô hãy mở bằng Chrome nhé"); onEnd && onEnd(); return null; }
-  const r = new SR(); r.lang = "en-US"; r.interimResults = false; r.maxAlternatives = 3;
-  r.onresult = e => onText([...e.results[0]].map(a => a.transcript));
-  r.onerror = e => { if (e.error === "not-allowed") toast("Cô cho phép dùng micro để luyện nói nhé"); else if (e.error === "no-speech") toast("Em chưa nghe thấy, cô nói to hơn chút nhé"); };
-  r.onend = () => onEnd && onEnd();
-  r.start(); return r;
+/* Ghi âm nhận diện giọng nói – có hiện chữ ngay, tự dừng khi im lặng hoặc sau 10 giây,
+   tự trả nút về bình thường nếu máy không phản hồi (hay gặp trên iPhone) */
+const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_STANDALONE = window.matchMedia && window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+function listen(onText, onEnd, opts = {}) {
+  if (!SR) { toast(IS_IOS ? "Máy chưa ghi âm được. Cô mở link bằng Safari nhé" : "Máy chưa hỗ trợ ghi âm. Cô mở bằng Chrome nhé"); onEnd && onEnd(); return null; }
+  const maxMs = opts.maxMs || 10000, t0 = Date.now();
+  let r, done = false, alts = [], heard = "", last = Date.now(), timer;
+  const finish = (abort) => {
+    if (done) return; done = true; clearInterval(timer);
+    try { abort ? r.abort() : r.stop(); } catch (e) {}
+    if (!abort) { if (alts.length || heard) onText(alts.length ? alts : [heard]); else toast("Em chưa nghe thấy, cô nói to hơn và thử lại nhé"); }
+    onEnd && onEnd();
+  };
+  try {
+    r = new SR(); r.lang = "en-US"; r.interimResults = true; r.continuous = false; r.maxAlternatives = 3;
+    r.onresult = e => {
+      let txt = ""; for (let i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript + " ";
+      heard = txt.trim(); last = Date.now();
+      opts.onInterim && opts.onInterim(heard);
+      const res = e.results[e.results.length - 1];
+      if (res.isFinal) { alts = [heard, ...[...res].slice(1).map(a => a.transcript)]; finish(); }
+    };
+    r.onerror = e => { if (e.error === "not-allowed" || e.error === "service-not-allowed") toast(IS_IOS ? "Cô vào Cài đặt iPhone → Safari → Micro, chọn Cho phép" : "Cô cho phép dùng micro để luyện nói nhé"); finish(e.error !== "no-speech" && !heard); };
+    r.onend = () => finish();
+    r.start();
+  } catch (e) { toast("Micro đang bận, cô thử lại sau 1–2 giây nhé"); done = true; onEnd && onEnd(); return null; }
+  // Tự dừng: đã nghe được chữ mà im lặng 1,5 giây, hoặc quá thời gian tối đa
+  timer = setInterval(() => { if ((heard && Date.now() - last > 1500) || Date.now() - t0 > maxMs) finish(); }, 300);
+  return { stop: () => finish(), abort: () => finish(true) };
 }
 const norm = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, " ").replace(/\s+/g, " ").trim();
 function scoreSpeech(target, alts) {
@@ -531,14 +554,15 @@ function speakBlock(el, sentences, onDone) {
       <div class="center" style="margin-top:8px"><button class="say" id="l1">🔊 Nghe</button><button class="say" id="l2">🐢 Nghe chậm</button></div>
       <button class="mic" id="mic">🎤</button><div class="center muted" id="tip">Bấm micro rồi đọc to câu trên</div>
       <div id="res"></div><button class="btn sec" id="skp" style="margin-top:14px">Bỏ qua câu này →</button>`;
-    $("#skp", el).onclick = () => { i++; show(); };
+    $("#skp", el).onclick = () => { if (rec) rec.abort(); i++; show(); };
     $("#l1", el).onclick = () => speak(s.en);
     $("#l2", el).onclick = () => speak(s.en, 0.6);
     speak(s.en);
     $("#mic", el).onclick = () => {
       if (rec) { rec.stop(); return; }
       speechSynthesis.cancel();
-      $("#mic", el).classList.add("on"); $("#tip", el).textContent = "Đang nghe… cô đọc đi ạ";
+      $("#mic", el).classList.add("on"); $("#mic", el).textContent = "⏹";
+      $("#tip", el).textContent = "Đang nghe… cô đọc đi ạ (bấm ⏹ để dừng)";
       rec = listen(alts => {
         const r = scoreSpeech(s.en, alts);
         el.querySelectorAll("#st .w").forEach((w, k) => w.className = "w " + (r.hits[k] ? "hit" : "miss"));
@@ -547,9 +571,11 @@ function speakBlock(el, sentences, onDone) {
           <div class="row2" style="margin-top:10px"><button class="btn sec" id="again">Thử lại</button><button class="btn" id="nx">Câu tiếp →</button></div>`;
         $("#again", el).onclick = () => { $("#res", el).innerHTML = ""; el.querySelectorAll("#st .w").forEach(w => w.className = "w"); };
         $("#nx", el).onclick = () => { total += r.score; addXP(r.score >= 60 ? 3 : 1); i++; show(); };
-      }, () => { rec = null; const m = $("#mic", el); if (m) { m.classList.remove("on"); $("#tip", el).textContent = "Bấm micro rồi đọc to câu trên"; } });
+      }, () => { rec = null; const m = $("#mic", el); if (m) { m.classList.remove("on"); m.textContent = "🎤"; $("#tip", el).textContent = "Bấm micro rồi đọc to câu trên"; } },
+      { maxMs: 10000, onInterim: t => { const tp = $("#tip", el); if (tp) tp.textContent = "Đang nghe: “" + t + "”"; } });
     };
-    if (!SR) $("#res", el).innerHTML = `<div class="feedback no">Trình duyệt này chưa ghi âm được. Cô mở app bằng <b>Chrome</b> trên điện thoại nhé. Cô vẫn có thể nghe và đọc theo.</div><button class="btn" id="nx2">Câu tiếp →</button>`, $("#nx2", el).onclick = () => { i++; show(); };
+    if (SR && IS_IOS && IS_STANDALONE) $("#res", el).innerHTML = `<div class="feedback no">Trên iPhone, ghi âm có thể không chạy khi mở app từ màn hình chính. Nếu micro bị đứng, cô mở link app bằng <b>Safari</b> để luyện nói nhé.</div>`;
+    if (!SR) $("#res", el).innerHTML = `<div class="feedback no">Trình duyệt này chưa ghi âm được. Cô mở app bằng <b>${IS_IOS ? "Safari" : "Chrome"}</b> nhé. Cô vẫn có thể nghe và đọc theo.</div><button class="btn" id="nx2">Câu tiếp →</button>`, $("#nx2", el).onclick = () => { i++; show(); };
   };
   show();
 }
@@ -839,8 +865,8 @@ function talkBlock(el, w, onDone) {
     let base = text;
     rec.onresult = e => { let fin = "", tmp = ""; for (let i = 0; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) fin += t + " "; else tmp += t; } text = (base + " " + fin).trim(); $("#tr", el).textContent = (text + " " + tmp).trim() || "…"; };
     rec.onerror = e => { if (e.error === "not-allowed") { toast("Cô cho phép dùng micro nhé"); on = false; } };
-    rec.onend = () => { if (on) startRec(); };  // tự nối lại khi máy ngắt vì im lặng
-    rec.start();
+    rec.onend = () => { if (on) setTimeout(() => { if (on) startRec(); }, 250); };  // tự nối lại khi máy ngắt vì im lặng
+    try { rec.start(); } catch (e) { setTimeout(() => { if (on) try { rec.start(); } catch (x) {} }, 500); }
   };
   $("#mic", el).onclick = () => {
     if (on) return finish();
@@ -982,7 +1008,8 @@ VIEWS.ai = theme => {
   $("#cm").onclick = () => {
     if (rec) { rec.stop(); return; }
     speechSynthesis.cancel(); $("#cm").classList.add("mic", "on");
-    rec = listen(alts => { $("#ci").value = alts[0]; send(alts[0]); }, () => { rec = null; const m = $("#cm"); if (m) m.classList.remove("mic", "on"); });
+    rec = listen(alts => { $("#ci").value = alts[0]; send(alts[0]); }, () => { rec = null; const m = $("#cm"); if (m) m.classList.remove("mic", "on"); },
+      { maxMs: 15000, onInterim: t => { const c = $("#ci"); if (c) c.value = t; } });
   };
 };
 const englishPart = t => t.split("\n").filter(l => !/^\s*(🇻🇳|✏️|💡)/.test(l)).join(" ");
