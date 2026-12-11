@@ -1080,7 +1080,12 @@ async function findModel() {
 }
 
 /* ---------- Khởi động ---------- */
-if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {}));
+  // Có bản mới: tự tải lại trang một lần để dùng ngay
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloaded && navigator.serviceWorker.controller) { reloaded = true; location.reload(); } });
+}
 go(S.placed ? "home" : "welcome");
 </script>
 </body>
