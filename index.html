@@ -919,8 +919,9 @@ VIEWS.settings = () => {
     <button class="btn sec" id="tst">🔊 Nghe thử</button></div>
   <div class="card"><b>🤖 Khóa Gemini cho trợ lý AI</b>
     <p class="muted" style="margin:4px 0">Khóa chỉ lưu trên điện thoại này.</p>
-    <input class="txt" id="gk" type="password" placeholder="Dán khóa bắt đầu bằng AIza…" value="${esc(S.geminiKey)}">
-    <button class="btn" id="svk">Lưu khóa</button>
+    <input class="txt" id="gk" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="font-family:monospace;font-size:15px" placeholder="Dán khóa Gemini vào đây…" value="${esc(S.geminiKey)}">
+    <div class="row2" style="margin-top:8px"><button class="btn sec" id="pst" style="margin-top:0">📋 Dán khóa</button><button class="btn" id="svk" style="margin-top:0">Lưu & kiểm tra</button></div>
+    <div id="kmsg"></div>
     <details style="margin-top:10px"><summary><b>Cách lấy khóa miễn phí</b></summary>${keyGuide()}</details></div>
   <div class="card"><b>Cài app lên màn hình chính</b>
     <p class="muted">Trên Chrome (Android): bấm nút ⋮ góc trên → <b>Thêm vào màn hình chính</b> (hoặc <b>Cài đặt ứng dụng</b>).<br>Trên iPhone (Safari): bấm nút Chia sẻ ⬆️ → <b>Thêm vào MH chính</b>.</p></div>
@@ -930,14 +931,14 @@ VIEWS.settings = () => {
   if ($("#avx")) $("#avx").onclick = () => { S.avatar = null; save(); go("settings"); };
   $("#rt").oninput = e => { S.rate = +e.target.value; $("#rv").textContent = S.rate; save(); };
   $("#tst").onclick = () => speak("Hello! How are you today?");
-  $("#svk").onclick = () => { S.geminiKey = $("#gk").value.trim(); S.model = ""; save(); toast(S.geminiKey ? "Đã lưu khóa" : "Đã xóa khóa"); };
+  keyForm(() => {});
   $("#rs").onclick = () => { if (confirm("Xóa hết tiến độ học? Không khôi phục được.")) { const k = S.geminiKey; S = freshState(); S.geminiKey = k; save(); go("welcome"); } };
 };
 function keyGuide() {
   return `<ol class="guide">
     <li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> và đăng nhập bằng tài khoản Gmail của cô.</li>
     <li>Bấm <b>Create API key</b> (Tạo khóa API), chọn dự án mặc định nếu được hỏi.</li>
-    <li>Bấm biểu tượng sao chép bên cạnh khóa (chuỗi bắt đầu bằng <b>AIza</b>).</li>
+    <li>Sao chép <b>dãy ký tự dài</b> của khóa (thường bắt đầu bằng <b>AIza</b>), không phải tên khóa. Trên AI Studio, cô bấm vào khóa rồi bấm nút sao chép 📋.</li>
     <li>Quay lại app, dán vào ô ở trên rồi bấm <b>Lưu khóa</b>.</li></ol>
     <p class="muted">Gói miễn phí đủ cho việc luyện tập hằng ngày. Không chia sẻ khóa cho người khác.</p>`;
 }
@@ -953,14 +954,38 @@ Quy tắc:
 - Chỉ nói về việc học tiếng Anh và các chủ đề đời thường, trường học, du lịch, sách. Không bịa thông tin; nếu không chắc thì nói rõ.
 - Không dùng định dạng markdown như ** hay #.`;
 }
+/* Ô dán khóa Gemini: làm sạch chuỗi, dán từ bộ nhớ tạm, kiểm tra khóa với Google */
+const cleanKey = k => (k || "").replace(/[\s\u200B-\u200D\uFEFF"'“”‘’<>]/g, "");
+function keyForm(onOk) {
+  const msg = (cls, t) => { $("#kmsg").innerHTML = `<div class="feedback ${cls}">${t}</div>`; };
+  $("#pst").onclick = async () => {
+    try { const t = await navigator.clipboard.readText(); $("#gk").value = cleanKey(t); msg("good", "Đã dán. Cô bấm <b>Lưu & kiểm tra</b>."); }
+    catch (e) { msg("no", "Máy không cho đọc bộ nhớ tạm. Cô chạm và giữ vào ô trên, chọn <b>Dán</b>."); }
+  };
+  $("#svk").onclick = async () => {
+    const k = cleanKey($("#gk").value); $("#gk").value = k;
+    if (!k) { S.geminiKey = ""; save(); return msg("no", "Đã xóa khóa."); }
+    if (k.length < 20) return msg("no", "Chuỗi này quá ngắn, có thể cô chép nhầm <b>tên khóa</b>. Cô bấm nút sao chép 📋 cạnh dãy ký tự dài của khóa rồi dán lại nhé.");
+    const keep = () => { S.geminiKey = k; S.model = ""; save(); };
+    msg("good", "Đang kiểm tra khóa…");
+    try {
+      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=1", { headers: { "x-goog-api-key": k } });
+      if (r.ok) { keep(); msg("good", "✅ Khóa dùng được! Trợ lý AI đã sẵn sàng."); onOk(); }
+      else if (r.status === 400 || r.status === 401 || r.status === 403) msg("no", "Google báo khóa chưa đúng hoặc chưa bật. Cô kiểm tra lại: sao chép đúng dãy ký tự dài (thường bắt đầu bằng AIza) trong trang AI Studio.");
+      else { keep(); msg("no", "Chưa kiểm tra được (mã " + r.status + "). Khóa đã lưu, cô thử trò chuyện xem nhé."); }
+    } catch (e) { keep(); msg("no", "Không kết nối được Google để kiểm tra. Khóa đã lưu, cô thử lại khi có mạng."); }
+  };
+}
 const AI_TOPICS = ["Giới thiệu bản thân", "Công việc giáo viên", "Đi chợ, mua sắm", "Du lịch Vũng Tàu", "Món ăn yêu thích", "Luyện phỏng vấn thi B1"];
 VIEWS.ai = theme => {
   if (!S.geminiKey) {
     app.innerHTML = hdr("Trợ lý AI") + `<div class="card"><div class="celebrate">🤖</div>
       <p>Trợ lý AI giúp cô <b>trò chuyện bằng tiếng Anh</b>, sửa lỗi và giải thích bằng tiếng Việt. Cô cần dán khóa Gemini (miễn phí) một lần.</p>
       ${keyGuide()}
-      <input class="txt" id="gk" type="password" placeholder="Dán khóa AIza…"><button class="btn" id="svk">Lưu khóa và bắt đầu</button></div>`;
-    $("#svk").onclick = () => { const k = $("#gk").value.trim(); if (!/^AIza/.test(k)) return toast("Khóa thường bắt đầu bằng AIza…"); S.geminiKey = k; save(); go("ai"); };
+      <input class="txt" id="gk" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="font-family:monospace;font-size:15px" placeholder="Dán khóa Gemini vào đây…" value="${esc(S.geminiKey)}">
+    <div class="row2" style="margin-top:8px"><button class="btn sec" id="pst" style="margin-top:0">📋 Dán khóa</button><button class="btn" id="svk" style="margin-top:0">Lưu & kiểm tra</button></div>
+    <div id="kmsg"></div></div>`;
+    keyForm(() => setTimeout(() => go("ai"), 1200));
     return;
   }
   app.innerHTML = hdr("🤖 Trò chuyện với Sunny") + `
