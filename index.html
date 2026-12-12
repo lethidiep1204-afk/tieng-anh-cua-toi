@@ -141,6 +141,14 @@ body.hasbg #app > p.muted,body.hasbg #app > h3{background:rgba(255,255,255,.8);p
 .wk small{font-weight:400;color:var(--muted)}
 .timer{font-size:40px;font-weight:800;text-align:center;color:var(--pri2)}
 .transcript{background:#f4f9ff;border-radius:12px;padding:12px;min-height:60px;white-space:pre-wrap}
+.ipa{font-family:"Noto Sans","Segoe UI","Arial Unicode MS",sans-serif;color:#7a4fbf;font-size:20px;margin:-2px 0 6px}
+.ph{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.phb{background:#fff;border:2px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center}
+.phb b{display:block;font-size:24px;color:#7a4fbf;font-family:"Noto Sans","Segoe UI",sans-serif}
+.phb small{color:var(--muted);font-size:12px}
+.phb.sel{border-color:#7a4fbf;background:#f5efff}
+.vid{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
+.vid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 a{color:var(--pri2)}
 ol.guide li{margin:6px 0}
 </style>
@@ -288,7 +296,7 @@ const masteredCount = () => Object.values(S.cards).filter(c => c.box >= 3).lengt
 /* Hình nền cho từng mục (tệp ảnh nằm cùng thư mục) */
 const BG_OF = { topics: "bg-vocab.jpg", flash: "bg-vocab.jpg", review: "bg-vocab.jpg", readingList: "bg-vocab.jpg", reading: "bg-vocab.jpg",
   lesson: "bg-vocab.jpg", rday: "bg-vocab.jpg", grammarList: "bg-grammar.jpg", grammar: "bg-grammar.jpg",
-  speakList: "bg-speak.jpg", speak: "bg-speak.jpg", talk: "bg-speak.jpg", games: "bg-games.jpg", game: "bg-games.jpg", ai: "bg-ai.jpg" };
+  speakList: "bg-speak.jpg", speak: "bg-speak.jpg", talk: "bg-speak.jpg", games: "bg-games.jpg", game: "bg-games.jpg", ai: "bg-ai.jpg", ipa: "bg-speak.jpg", pairs: "bg-speak.jpg", videos: "bg-home.jpg", video: "bg-home.jpg" };
 let stopFns = [];
 function go(view, arg) {
   stopFns.forEach(f => f()); stopFns = [];
@@ -400,6 +408,8 @@ VIEWS.home = () => {
     <button class="tile" onclick="go('topics')"><div class="ic">🃏</div><b>Từ vựng</b><small>600 từ, 40 chủ đề</small></button>
     <button class="tile" onclick="go('grammarList')"><div class="ic">📐</div><b>Ngữ pháp</b><small>Giải thích bằng tiếng Việt</small></button>
     <button class="tile" onclick="go('readingList')"><div class="ic">📖</div><b>Đọc hiểu</b><small>Đoạn văn ngắn</small></button>
+    <button class="tile" onclick="go('ipa')"><div class="ic">🔤</div><b>Ngữ âm IPA</b><small>44 âm, cặp âm dễ nhầm</small></button>
+    <button class="tile" onclick="go('videos')"><div class="ic">🎬</div><b>Video phim ngắn</b><small>Xem, nghe, nói về phim</small></button>
     <button class="tile" onclick="go('speakList')"><div class="ic">🎤</div><b>Nghe & nói</b><small>Đọc theo, chấm phát âm</small></button>
     <button class="tile" onclick="go('games')"><div class="ic">🎮</div><b>Trò chơi</b><small>Ôn tập vui</small></button>
     <button class="tile" onclick="go('ai')"><div class="ic">🤖</div><b>Trợ lý AI</b><small>Trò chuyện tiếng Anh</small></button>
@@ -444,7 +454,7 @@ function flashDeck(el, words, onDone) {
     el.innerHTML = `<div class="muted">Thẻ ${i + 1}/${words.length} · chạm vào thẻ để lật</div>
       <div class="progress"><i style="width:${100 * i / words.length}%"></i></div>
       <div class="flash" id="fc"><div class="in">
-        <div class="face"><div class="emo">${w.e}</div><div class="word">${esc(w.en)}</div>
+        <div class="face"><div class="emo">${w.e}</div><div class="word">${esc(w.en)}</div>${w.ipa ? `<div class="ipa">${esc(w.ipa)}</div>` : ""}
           <button class="say" data-s="${esc(w.en)}">🔊 Nghe</button><div class="hint">Đoán nghĩa rồi chạm để lật</div></div>
         <div class="face bk"><div class="word" style="font-size:26px">${esc(w.vi)}</div>
           <div style="margin:8px 0"><b>${esc(w.ex)}</b><br><span class="muted">${esc(w.exVi)}</span></div>
@@ -877,6 +887,73 @@ function talkBlock(el, w, onDone) {
   };
   $("#skip", el).onclick = () => { on = false; rec && rec.abort(); clearInterval(tick); onDone(); };
 }
+
+/* =========================================================
+   NGỮ ÂM IPA
+   ========================================================= */
+VIEWS.ipa = () => {
+  app.innerHTML = hdr("🔤 Ngữ âm IPA (giọng Mỹ)") + `
+    <div class="card"><b>Cách đọc phiên âm</b><ul style="margin:6px 0;padding-left:20px">${STRESS_TIPS.map(t => `<li>${t}</li>`).join("")}</ul>
+      <button class="btn" onclick="go('pairs')">🎧 Luyện cặp âm dễ nhầm</button></div>
+    <p class="muted">Chạm vào một âm để xem cách đọc và nghe từ ví dụ.</p>
+    <div class="card" id="phx" style="display:none"></div>
+    ${PHONEMES.map((g, gi) => `<div class="card"><b>${g.g}</b><div class="ph">${g.items.map((p, pi) => `<button class="phb" data-g="${gi}" data-p="${pi}"><b>/${esc(p.s)}/</b><small>${esc(p.ex[0])}</small></button>`).join("")}</div></div>`).join("")}`;
+  const box = $("#phx");
+  app.querySelectorAll(".phb").forEach(b => b.onclick = () => {
+    app.querySelectorAll(".phb").forEach(x => x.classList.remove("sel")); b.classList.add("sel");
+    const p = PHONEMES[b.dataset.g].items[b.dataset.p];
+    const ipaOf = w => PH_IPA[w] || ((allWords().find(x => x.en.toLowerCase() === w) || {}).ipa) || "";
+    box.style.display = "block";
+    box.innerHTML = `<div class="center"><span style="font-size:44px;color:#7a4fbf;font-weight:800">/${esc(p.s)}/</span></div>
+      <div class="explain">${esc(p.tip)}</div>
+      ${p.ex.map(w => `<button class="list-item say2" data-w="${esc(w)}"><span class="ic">🔊</span><span class="grow"><b>${esc(w)}</b> <span class="ipa" style="font-size:16px">${esc(ipaOf(w))}</span></span></button>`).join("")}
+      <button class="btn sec" id="all">🔁 Nghe cả 3 từ</button>`;
+    box.querySelectorAll(".say2").forEach(x => x.onclick = () => speak(x.dataset.w, 0.75));
+    $("#all").onclick = () => speak(p.ex.join(". "), 0.7);
+    box.scrollIntoView({ behavior: "smooth", block: "start" });
+    speak(p.ex[0], 0.75);
+  });
+};
+VIEWS.pairs = () => {
+  app.innerHTML = hdr("🎧 Cặp âm dễ nhầm", "ipa") + `<p class="muted">Máy đọc một từ, cô chọn đúng từ vừa nghe. Bấm 🔊 để nghe lại.</p>` +
+    MINIMAL_PAIRS.map((m, i) => `<button class="list-item" onclick="go('pairQuiz',${i})"><span class="ic">👂</span><span class="grow"><b>${esc(m.note)}</b><br><small class="muted">${m.pairs.map(p => p.join(" – ")).join(" · ")}</small></span>›</button>`).join("") +
+    `<button class="btn" onclick="go('pairQuiz',-1)">🎲 Trộn tất cả (10 câu)</button>`;
+};
+VIEWS.pairQuiz = i => {
+  i = +i;
+  const src = i >= 0 ? MINIMAL_PAIRS[i].pairs : shuffle(MINIMAL_PAIRS.flatMap(m => m.pairs)).slice(0, 10);
+  const qs = shuffle(src.flatMap(p => [p, p])).slice(0, i >= 0 ? 8 : 10).map(p => { const k = Math.random() < .5 ? 0 : 1; return { q: "Máy vừa đọc từ nào?", audio: p[k], o: p.map(w => `${w}   ${PH_IPA[w] || ""}`), a: k }; });
+  BG_OF.pairQuiz = "bg-speak.jpg";
+  app.innerHTML = hdr(i >= 0 ? esc(MINIMAL_PAIRS[i].note) : "Trộn tất cả", "pairs") + `<div class="card" id="pq"></div>`;
+  quiz($("#pq"), qs, (r, n) => { addXP(r); $("#pq").innerHTML = `<div class="center"><div class="celebrate">${r >= n - 1 ? "🌟" : "👂"}</div><h2>Đúng ${r}/${n}</h2><p>${r >= n - 1 ? "Tai cô rất thính!" : "Cô nghe lại phần ví dụ ở bảng âm rồi thử lần nữa nhé."}</p><button class="btn" onclick="go('pairQuiz',${i})">Làm lại</button><button class="btn sec" onclick="go('pairs')">Cặp khác</button></div>`; });
+};
+
+/* =========================================================
+   VIDEO PHIM NGẮN
+   ========================================================= */
+VIEWS.videos = () => {
+  const seen = S.seenVideos || [];
+  app.innerHTML = hdr("🎬 Video phim ngắn") + `<p class="muted">Mẹo xem: lần 1 xem hiểu ý chính; lần 2 bật phụ đề tiếng Anh (nút CC); lần 3 dừng lại nhại theo từng câu. Xem xong bấm “Nói về video với Sunny”.</p>` +
+    VIDEO_CATS.map(c => `<h3>${c.e} ${c.name}</h3>` + VIDEOS.filter(v => v.cat === c.id).map(v =>
+      `<button class="list-item" onclick="go('video','${v.id}')"><img src="https://i.ytimg.com/vi/${v.id}/mqdefault.jpg" alt="" style="width:96px;height:54px;object-fit:cover;border-radius:8px;flex:none" loading="lazy">
+        <span class="grow"><b>${esc(v.title)}</b><br><small class="muted">${lvBadge(v.level)} ${v.min ? "~" + v.min + " phút · " : ""}${esc(v.by)}</small></span>${seen.includes(v.id) ? `<span class="done">✓</span>` : "›"}</button>`).join("")).join("");
+};
+VIEWS.video = id => {
+  const v = VIDEOS.find(x => x.id === id);
+  const src = `https://www.youtube-nocookie.com/embed/${v.id}?rel=0&playsinline=1&cc_load_policy=1&cc_lang_pref=en&hl=en`;
+  app.innerHTML = hdr(esc(v.title), "videos") + `
+    <div class="vid"><iframe src="${src}" title="${esc(v.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe></div>
+    <div class="card"><div>${lvBadge(v.level)} <small class="muted">${v.min ? "~" + v.min + " phút · " : ""}${esc(v.by)}</small></div>
+      <p style="margin:8px 0">${esc(v.vi)}</p>
+      <a href="https://www.youtube.com/watch?v=${v.id}" target="_blank" rel="noopener" class="muted">Không xem được? Mở trên YouTube ↗</a></div>
+    <div class="card"><b>🗣️ Câu hỏi luyện nói</b>
+      ${v.ask.map(q => `<button class="list-item sq" data-q="${esc(q)}"><span class="ic">🔊</span><span class="grow">${esc(q)}</span></button>`).join("")}
+      <button class="btn" id="talkV">🤖 Nói về video với Sunny</button>
+      <button class="btn ok" id="doneV">✓ Đã xem xong</button></div>`;
+  app.querySelectorAll(".sq").forEach(b => b.onclick = () => speak(b.dataset.q));
+  $("#talkV").onclick = () => go("ai", `the short video "${v.title}" (${v.by}). Summary: ${v.en} Ask me questions about it, one at a time, starting with: ${v.ask[0]}`);
+  $("#doneV").onclick = () => { S.seenVideos = [...new Set([...(S.seenVideos || []), v.id])]; addXP(10); toast("Đã lưu: xem xong video ✓"); go("videos"); };
+};
 
 /* ----- Tiến bộ ----- */
 function levelReady(lv) {
